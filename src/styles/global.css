@@ -32,6 +32,9 @@
     }
 }
 
+/* Opaque instead of translucent where the visitor asks for less transparency (issue #726). */
+@custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
+
 /*
     OKLCH color system — all neutrals share hue 80 (warm), accent at hue 324 (deep plum),
     availability badge at hue 145 (sage green).
@@ -179,7 +182,7 @@ html {
 
 /*
     Keeps focused/scrolled-to elements clear of the sticky #site-header
-    (~85px tall), WCAG 2.4.11. Adds to any scroll-margin, so don't stack both
+    (~80px tall), WCAG 2.4.11. Adds to any scroll-margin, so don't stack both
     (the header's own controls below are the one deliberate exception).
 */
 @layer base {
@@ -282,7 +285,7 @@ html:has(dialog[open]) {
 }
 
 /*
-    #site-header's backdrop-filter promotes it to its own compositing layer,
+    The header bar's backdrop-filter promotes it to its own compositing layer,
     which in some browsers paints above a dialog's top layer instead of
     being occluded by it. Hide it explicitly while any dialog is open.
 */

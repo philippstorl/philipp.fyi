@@ -1,11 +1,5 @@
 import { test, expect } from '@playwright/test'
 import { navItems } from '../src/data/navigation'
-import {
-    NAV_LINK_ACTIVE_CLASS,
-    NAV_LINK_UNDERLINE_ACTIVE_CLASS,
-} from '../src/utils/nav-active'
-
-const activeClasses = [NAV_LINK_ACTIVE_CLASS, NAV_LINK_UNDERLINE_ACTIVE_CLASS]
 
 test.describe('404 page', () => {
     test('unknown route serves the 404 page', async ({ page }) => {
@@ -63,12 +57,8 @@ test.describe('404 page under a section URL (issue #548)', () => {
             // Desktop and mobile nav.
             expect(serverLinks).toHaveLength(navItems.length * 2)
             for (const tag of serverLinks) {
+                // The active style keys off aria-current alone.
                 expect(tag).not.toContain('aria-current')
-                const classes = tag.match(/class="([^"]*)"/)?.[1]?.split(/\s+/)
-                expect(classes).toBeDefined()
-                for (const cls of activeClasses) {
-                    expect(classes).not.toContain(cls)
-                }
             }
 
             const pageResponse = await page.goto(path)
@@ -76,11 +66,6 @@ test.describe('404 page under a section URL (issue #548)', () => {
             await expect(page.locator(`${navLinks}[aria-current]`)).toHaveCount(
                 0,
             )
-            for (const link of await page.locator(navLinks).all()) {
-                for (const cls of activeClasses) {
-                    await expect(link).not.toContainClass(cls)
-                }
-            }
         })
     }
 

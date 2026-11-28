@@ -539,7 +539,6 @@ test.describe('Navigation', () => {
                         probe.remove()
                         return value
                     }
-                    const linkText = resolve('LinkText')
                     const highlight = resolve('Highlight')
                     const highlightText = resolve('HighlightText')
                     const links = [
@@ -553,16 +552,16 @@ test.describe('Navigation', () => {
                     if (!pressed) return null
                     const pressedStyle = getComputedStyle(pressed)
                     return {
-                        // LinkText, the color forced colors paints the
-                        // link text in (issue #451).
-                        underline:
+                        // Forced colors repaints the ghost fill, so the
+                        // current link gets the same system pair as the
+                        // pressed theme segment (issues #451, #726).
+                        currentLink:
                             links.length > 0 &&
                             links.every((a) => {
-                                const u = getComputedStyle(a, '::after')
+                                const style = getComputedStyle(a)
                                 return (
-                                    u.backgroundColor === linkText &&
-                                    parseFloat(u.width) > 0 &&
-                                    parseFloat(u.height) > 0
+                                    style.backgroundColor === highlight &&
+                                    style.color === highlightText
                                 )
                             }),
                         pressedBackground:
@@ -582,7 +581,7 @@ test.describe('Navigation', () => {
                 }),
             )
             .toEqual({
-                underline: true,
+                currentLink: true,
                 pressedBackground: true,
                 pressedText: true,
                 bordered: [false, true, false],
@@ -927,17 +926,30 @@ test.describe('Navigation', () => {
         const layout = await logo.evaluate((el) => {
             const rect = el.getBoundingClientRect()
             const style = getComputedStyle(el)
-            const firstLink = document
-                .querySelector('nav[aria-label="Main navigation"] a')
-                ?.getBoundingClientRect()
+            const links = [
+                ...document.querySelectorAll(
+                    'nav[aria-label="Main navigation"] a',
+                ),
+            ].map((a) => a.getBoundingClientRect())
+            const firstLink = links[0]
+            const ringExtent =
+                parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth)
             return {
+                // Smallest gap between one link's focus ring and the next
+                // link's box, which a current or hovered fill paints (#726).
+                linkRingClearance: Math.min(
+                    ...links
+                        .slice(1)
+                        .map(
+                            (rect, i) =>
+                                rect.left - (links[i]?.right ?? 0) - ringExtent,
+                        ),
+                ),
                 logoRight: rect.right,
                 logoWidth: rect.width,
                 logoHeight: rect.height,
                 lineHeight: parseFloat(style.lineHeight),
-                ringExtent:
-                    parseFloat(style.outlineOffset) +
-                    parseFloat(style.outlineWidth),
+                ringExtent,
                 firstLinkLeft: firstLink?.left ?? 0,
                 scrollWidth: document.documentElement.scrollWidth,
             }
@@ -958,6 +970,7 @@ test.describe('Navigation', () => {
             layout.firstLinkLeft,
         )
         expect(navBox.x + navBox.width).toBeLessThan(toggle.x)
+        expect(layout.linkRingClearance).toBeGreaterThanOrEqual(0)
         expect(layout.scrollWidth).toBeLessThanOrEqual(768)
     })
 
