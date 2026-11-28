@@ -1,7 +1,7 @@
 // Shared by NavLink.astro and Header.astro's updateActiveNav() so they can't drift.
 // 'page' on an exact match; 'true' when inside the link's section (e.g. Work on
 // /work/<slug>/), since the link itself goes to a different page. Any value
-// means the link gets the visual active state.
+// means the link gets the visual active state (styled from the attribute).
 export function getNavLinkAriaCurrent(
     pathname: string,
     href: string,
@@ -21,7 +21,3 @@ export function getNavLinkAriaCurrent(
 export function getNavPathname(pathname: string, routePattern: string): string {
     return routePattern === '/404' ? '/404/' : pathname
 }
-
-export const NAV_LINK_ACTIVE_CLASS = 'text-foreground'
-export const NAV_LINK_INACTIVE_CLASSES = ['text-muted', 'hover:text-foreground']
-export const NAV_LINK_UNDERLINE_ACTIVE_CLASS = 'after:w-full'
