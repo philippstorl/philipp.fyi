@@ -18,9 +18,9 @@ const ariaCurrent = getNavLinkAriaCurrent(pathname, href)
     data-astro-prefetch
     data-nav-link
     class:list={[
-        'text-sm font-medium text-muted transition-colors duration-150 not-aria-[current]:hover:bg-foreground/5 hover:text-foreground active:bg-foreground/10 aria-[current]:bg-foreground/10 aria-[current]:text-foreground forced-colors:aria-[current]:bg-[Highlight] forced-colors:aria-[current]:text-[HighlightText]',
+        'text-sm font-medium text-muted transition-colors duration-150 not-aria-[current]:hover:bg-foreground/5 hover:text-foreground active:bg-foreground/10 aria-[current]:bg-foreground/10 aria-[current]:text-foreground dark:not-aria-[current]:hover:bg-foreground/10 dark:active:bg-foreground/15 dark:aria-[current]:bg-foreground/15 forced-colors:aria-[current]:bg-[Highlight] forced-colors:aria-[current]:text-[HighlightText]',
         variant === 'desktop'
-            ? 'inline-flex h-11 items-center rounded-full px-1.5 lg:px-3'
+            ? 'inline-flex h-11 items-center rounded-full px-1.5 lg:px-4'
             : 'block rounded-xl px-3 py-3',
     ]}
     aria-current={ariaCurrent}
