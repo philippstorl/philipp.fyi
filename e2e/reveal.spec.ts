@@ -12,6 +12,38 @@ async function pendingInInitialViewport(page: Page) {
     )
 }
 
+function pendingOnScreen(page: Page) {
+    return page.evaluate(
+        () =>
+            [...document.querySelectorAll('.reveal-pending')].filter((el) => {
+                const box = el.getBoundingClientRect()
+                return box.top < window.innerHeight && box.bottom > 0
+            }).length,
+    )
+}
+
+// ScrollReveal's astro:page-load setup has run `count` times in this window.
+// The init script's listener registers first, so it defers past setup.
+function countPageLoads(page: Page) {
+    return page.addInitScript(() => {
+        document.addEventListener('astro:page-load', () =>
+            setTimeout(() => {
+                const w = window as unknown as { revealSetups?: number }
+                w.revealSetups = (w.revealSetups ?? 0) + 1
+            }),
+        )
+    })
+}
+
+function waitForSetups(page: Page, count: number) {
+    return page.waitForFunction(
+        (n) =>
+            ((window as unknown as { revealSetups?: number }).revealSetups ??
+                0) >= n,
+        count,
+    )
+}
+
 function opacity(page: Page, selector: string) {
     return page
         .locator(selector)
@@ -22,6 +54,7 @@ function opacity(page: Page, selector: string) {
 test.describe('Scroll reveal, prefers-reduced-motion: no-preference', () => {
     test.beforeEach(async ({ page }) => {
         await page.emulateMedia({ reducedMotion: 'no-preference' })
+        await countPageLoads(page)
     })
 
     test('hides only elements below the viewport, and reveals them on scroll', async ({
@@ -99,22 +132,75 @@ test.describe('Scroll reveal, prefers-reduced-motion: no-preference', () => {
             .nth(4)
             .evaluate((a: HTMLAnchorElement) => a.click())
         await expect(page).toHaveURL(/\/principles\/#/)
+        await waitForSetups(page, 2)
         await expect(
             page.locator('main ol > li[data-reveal]').nth(4),
         ).toBeInViewport()
-        await expect
-            .poll(() =>
-                page.evaluate(
-                    () =>
-                        [
-                            ...document.querySelectorAll('.reveal-pending'),
-                        ].filter((el) => {
-                            const box = el.getBoundingClientRect()
-                            return box.top < innerHeight && box.bottom > 0
-                        }).length,
-                ),
-            )
-            .toBe(0)
+        await expect.poll(() => pendingOnScreen(page)).toBe(0)
+    })
+
+    test('reveals a pending block as soon as focus moves into it', async ({
+        page,
+    }) => {
+        await page.goto('/')
+        const header = page.locator('#contact [data-reveal]').first()
+        await expect(header).toHaveClass(/reveal-pending/)
+        // No scroll, as when focus lands a block just short of the 85% line.
+        await header
+            .locator('a')
+            .evaluate((a: HTMLElement) => a.focus({ preventScroll: true }))
+        await expect(header).not.toHaveClass(/reveal-pending/)
+    })
+
+    test('hides nothing on screen after Back to a fragment URL', async ({
+        page,
+    }) => {
+        await page.goto('/')
+        await page
+            .locator('#principles a[href^="/principles/#"]')
+            .nth(4)
+            .evaluate((a: HTMLAnchorElement) => a.click())
+        await expect(page).toHaveURL(/\/principles\/#/)
+        // Scroll past the target, leave, and come back to the saved position.
+        await page.evaluate(() =>
+            window.scrollTo({
+                top: document.documentElement.scrollHeight,
+                behavior: 'instant',
+            }),
+        )
+        await page.locator('a[href="/about/"]').last().click()
+        await expect(page).toHaveURL('/about/')
+        await page.goBack()
+        await expect(page).toHaveURL(/\/principles\/#/)
+        await waitForSetups(page, 4)
+        // Blocks above the restored position would never be revealed.
+        await expect.poll(() => pendingInInitialViewport(page)).toEqual([])
+    })
+
+    test('hides nothing on screen after reloading a fragment URL', async ({
+        page,
+    }) => {
+        await page.goto('/principles/#05-enable-people')
+        await page.evaluate(() =>
+            window.scrollTo({
+                top: document.documentElement.scrollHeight,
+                behavior: 'instant',
+            }),
+        )
+        await page.reload()
+        await waitForSetups(page, 1)
+        await expect.poll(() => pendingInInitialViewport(page)).toEqual([])
+    })
+
+    test('reveals the last blocks at the bottom of a very tall viewport', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1280, height: 2200 })
+        await page.goto('/')
+        const contact = page.locator('#contact p[data-reveal]')
+        await expect(contact).toHaveClass(/reveal-pending/)
+        await page.mouse.wheel(0, 100000)
+        await expect(contact).not.toHaveClass(/reveal-pending/)
     })
 
     test('pending elements print visible', async ({ page }) => {
