@@ -28,6 +28,7 @@ const headingId = 'experience-heading'
 <section aria-labelledby={headingId} class="mt-16">
     <h2
         id={headingId}
+        data-reveal
         class="mb-8 font-display text-2xl leading-snug font-bold tracking-tight text-foreground md:text-3xl"
     >
         Experience
@@ -36,6 +37,7 @@ const headingId = 'experience-heading'
     <ol role="list" class="flex flex-col gap-12">
         {career.map((entry) => <li>
             <h3
+                data-reveal
                 class="font-display text-xl leading-snug font-bold tracking-tight text-foreground"
             >
                 {entry.company}
@@ -48,7 +50,7 @@ const headingId = 'experience-heading'
                 role="list"
                 class="mt-6 flex flex-col gap-10 border-l border-border pl-6"
             >
-                {entry.roles.map((role) => <li class="relative">
+                {entry.roles.map((role) => <li data-reveal class="relative">
                     <span
                         aria-hidden="true"
                         class="absolute top-1.5 -left-[1.8125rem] size-2.5 rounded-full bg-border-strong"

@@ -1,0 +1,143 @@
+<script>
+    // Apple-style reveal (#724): each [data-reveal] element that starts below
+    // the viewport fades and rises in once, when its top crosses 85% of the
+    // viewport height. Only off-screen elements are hidden, so nothing visible
+    // waits on this script, and a failed or blocked script hides nothing.
+    const PENDING_CLASS = 'reveal-pending'
+    const PENDING_SELECTOR = `[data-reveal].${PENDING_CLASS}`
+    const STAGGER_MS = 150
+    const MAX_STAGGER_STEPS = 4
+
+    let observer: IntersectionObserver | null = null
+    // Set by the router for a soft navigation; null means a hard load.
+    let softNavigationType: string | null = null
+
+    function reveal(elements: HTMLElement[]) {
+        const sorted = [...elements].sort((a, b) =>
+            a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+                ? -1
+                : 1,
+        )
+        sorted.forEach((el, i) => {
+            observer?.unobserve(el)
+            // CSSOM, not a style attribute, so the hash-only style-src allows it.
+            el.style.setProperty(
+                '--reveal-delay',
+                `${Math.min(i, MAX_STAGGER_STEPS) * STAGGER_MS}ms`,
+            )
+            el.classList.remove(PENDING_CLASS)
+        })
+    }
+
+    function hashTarget() {
+        const raw = window.location.hash.slice(1)
+        if (!raw) return null
+        try {
+            return document.getElementById(decodeURIComponent(raw))
+        } catch {
+            return document.getElementById(raw)
+        }
+    }
+
+    // Back/Forward and reload restore the old scroll position instead of
+    // jumping to the fragment.
+    function scrollIsRestored() {
+        if (softNavigationType !== null)
+            return softNavigationType === 'traverse'
+        const entry = performance.getEntriesByType('navigation')[0] as
+            PerformanceNavigationTiming | undefined
+        return entry?.type === 'reload' || entry?.type === 'back_forward'
+    }
+
+    function setup() {
+        observer?.disconnect()
+        observer = null
+        if (
+            !('IntersectionObserver' in window) ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            !window.matchMedia('screen').matches
+        ) {
+            return
+        }
+
+        // The router (and a hard load) may scroll to the fragment only after
+        // this runs, so measure from where its target will land.
+        const target = scrollIsRestored() ? null : hashTarget()
+        const offset = target
+            ? Math.max(
+                  0,
+                  target.getBoundingClientRect().top -
+                      (parseFloat(
+                          getComputedStyle(document.documentElement)
+                              .scrollPaddingTop,
+                      ) || 0),
+              )
+            : 0
+        const pending = Array.from(
+            document.querySelectorAll<HTMLElement>('[data-reveal]'),
+        ).filter(
+            (el) =>
+                el.getBoundingClientRect().top - offset >= window.innerHeight,
+        )
+        if (pending.length === 0) return
+
+        observer = new IntersectionObserver(
+            (entries) =>
+                reveal(
+                    entries
+                        .filter((entry) => entry.isIntersecting)
+                        .map((entry) => entry.target as HTMLElement),
+                ),
+            { rootMargin: '0px 0px -15% 0px' },
+        )
+        for (const el of pending) {
+            el.classList.add(PENDING_CLASS)
+            observer.observe(el)
+        }
+    }
+
+    // A focused control must never stay invisible (WCAG 2.4.7): focus can
+    // scroll a block only just into view, short of the 85% line.
+    document.addEventListener('focusin', (event) => {
+        const block = (event.target as Element | null)?.closest?.(
+            PENDING_SELECTOR,
+        )
+        if (block instanceof HTMLElement) reveal([block])
+    })
+
+    // On a tall viewport the last blocks may never reach the 85% line.
+    let scrollFrame = 0
+    window.addEventListener(
+        'scroll',
+        () => {
+            if (!observer || scrollFrame) return
+            scrollFrame = requestAnimationFrame(() => {
+                scrollFrame = 0
+                const root = document.documentElement
+                if (
+                    window.scrollY + window.innerHeight >=
+                    root.scrollHeight - 2
+                )
+                    reveal(
+                        Array.from(
+                            document.querySelectorAll<HTMLElement>(
+                                PENDING_SELECTOR,
+                            ),
+                        ),
+                    )
+            })
+        },
+        { passive: true },
+    )
+
+    document.addEventListener('astro:before-preparation', (event) => {
+        softNavigationType =
+            (event as Event & { navigationType?: string }).navigationType ??
+            'push'
+    })
+    document.addEventListener('astro:page-load', setup)
+    document.addEventListener('astro:before-swap', () => {
+        observer?.disconnect()
+        observer = null
+    })
+</script>

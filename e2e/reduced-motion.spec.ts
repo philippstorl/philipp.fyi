@@ -120,6 +120,20 @@ for (const [preference, other] of [
             )
         })
 
+        test('scroll reveal follows the preference', async ({ page }) => {
+            await page.goto('/principles/')
+            await page.waitForLoadState('load')
+            const last = page.locator('main ol > li[data-reveal]').last()
+            if (preference.animationsRun) {
+                await expect(last).toHaveClass(/reveal-pending/)
+            } else {
+                await expect(page.locator('.reveal-pending')).toHaveCount(0)
+                expect(
+                    await last.evaluate((el) => getComputedStyle(el).opacity),
+                ).toBe('1')
+            }
+        })
+
         test('work card cover hover zoom follows the preference', async ({
             page,
             isMobile,

@@ -14,7 +14,7 @@ const { items, class: className } = Astro.props
     role="list"
     class:list={['grid grid-cols-1 gap-4 md:grid-cols-3', className]}
 >
-    {items.map((item) => <li class="grid grid-cols-1">
+    {items.map((item) => <li data-reveal class="grid grid-cols-1">
         <InterlinkCard {...item} />
     </li>)}
 </ul>
