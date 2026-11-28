@@ -11,6 +11,7 @@ import { SITE_NAME, getDefaultDescription } from '@/data/site'
 import { JOB_TITLE } from '@/data/hero'
 import { toAbsoluteUrl } from '@/utils/url'
 import { getPublishedEntries } from '@/utils/collections'
+import ScrollReveal from '@/components/layout/ScrollReveal.astro'
 
 interface Props {
     /** Page title — shown as "Title | Philipp Storl"; omit for home ("Philipp Storl | <job title>") */
@@ -191,5 +192,6 @@ const ogImageAlt =
             Skip to main content
         </a>
         <slot />
+        <ScrollReveal />
     </body>
 </html>

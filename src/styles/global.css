@@ -148,6 +148,28 @@
             animation: mobile-nav-backdrop-in 0.15s ease-out both;
         }
     }
+
+    /*
+        Scroll reveal (ScrollReveal.astro, #724), Apple's StaggeredFadeIn
+        timing. Screen-only so a print (or emulated print) never starts or
+        catches a transition, and pending elements print visible.
+    */
+    @media screen {
+        @layer base {
+            /* Not while pending, so hiding is instant rather than a fade-out. */
+            [data-reveal]:not(.reveal-pending) {
+                transition:
+                    opacity 0.9s cubic-bezier(0.455, 0.03, 0.515, 0.955),
+                    transform 0.7s cubic-bezier(0.455, 0.03, 0.515, 0.955);
+                transition-delay: var(--reveal-delay, 0ms);
+            }
+
+            .reveal-pending {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+        }
+    }
 }
 
 html {

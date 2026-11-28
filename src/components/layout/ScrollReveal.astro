@@ -1,0 +1,79 @@
+<script>
+    // Apple-style reveal (#724): each [data-reveal] element that starts below
+    // the viewport fades and rises in once, when its top crosses 85% of the
+    // viewport height. Only off-screen elements are hidden, so nothing visible
+    // waits on this script, and a failed or blocked script hides nothing.
+    const PENDING_CLASS = 'reveal-pending'
+    const STAGGER_MS = 150
+    const MAX_STAGGER_STEPS = 4
+
+    let observer: IntersectionObserver | null = null
+
+    function reveal(entries: IntersectionObserverEntry[]) {
+        const entering = entries
+            .filter((entry) => entry.isIntersecting)
+            .map((entry) => entry.target as HTMLElement)
+            .sort((a, b) =>
+                a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+                    ? -1
+                    : 1,
+            )
+        entering.forEach((el, i) => {
+            observer?.unobserve(el)
+            // CSSOM, not a style attribute, so the hash-only style-src allows it.
+            el.style.setProperty(
+                '--reveal-delay',
+                `${Math.min(i, MAX_STAGGER_STEPS) * STAGGER_MS}ms`,
+            )
+            el.classList.remove(PENDING_CLASS)
+        })
+    }
+
+    function hashTarget() {
+        const id = decodeURIComponent(window.location.hash.slice(1))
+        return id ? document.getElementById(id) : null
+    }
+
+    function setup() {
+        observer?.disconnect()
+        observer = null
+        if (
+            !('IntersectionObserver' in window) ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+            !window.matchMedia('screen').matches
+        ) {
+            return
+        }
+
+        // The router (and a hard load) may scroll to the fragment only after
+        // this runs, so measure from where its target will land.
+        const target = hashTarget()
+        const offset = target
+            ? target.getBoundingClientRect().top -
+              (parseFloat(
+                  getComputedStyle(document.documentElement).scrollPaddingTop,
+              ) || 0)
+            : 0
+        const pending = Array.from(
+            document.querySelectorAll<HTMLElement>('[data-reveal]'),
+        ).filter(
+            (el) =>
+                el.getBoundingClientRect().top - offset >= window.innerHeight,
+        )
+        if (pending.length === 0) return
+
+        observer = new IntersectionObserver(reveal, {
+            rootMargin: '0px 0px -15% 0px',
+        })
+        for (const el of pending) {
+            el.classList.add(PENDING_CLASS)
+            observer.observe(el)
+        }
+    }
+
+    document.addEventListener('astro:page-load', setup)
+    document.addEventListener('astro:before-swap', () => {
+        observer?.disconnect()
+        observer = null
+    })
+</script>

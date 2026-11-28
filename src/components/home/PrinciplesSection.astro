@@ -32,7 +32,7 @@ const headingId = 'principles-heading'
         role="list"
         class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
-        {preview.map((entry) => <li class="grid grid-cols-1">
+        {preview.map((entry) => <li data-reveal class="grid grid-cols-1">
             <PrincipleCard entry={entry} />
         </li>)}
     </ol>}
