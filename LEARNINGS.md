@@ -10,6 +10,10 @@ Entries are added by hand or with the `log-learning` skill. A new session only g
 
 ## Log
 
+### 2026-12-08
+
+- **No `@astrojs/netlify` adapter** (issue #734). Netlify's Astro guide says the adapter can be skipped when a site uses no server-side features and doesn't need Image CDN for `<Image />`, which fits this site. A test build with adapter 8.2.14 on Astro 7.4.13 showed it would cost more than it gives. Astro injects its non-prerendered `/_server-islands/[name]` route whenever an adapter is set (`create-manifest.js`), so the build becomes `server` output and the adapter emits a 1.2 MB `Astro SSR` function with `path: '/*', preferStatic: true`. Every request without a static file (each 404) would then go to a function, which gets none of `netlify.toml`'s headers and costs credits. Its Image CDN service doesn't pass `position` through, which `WorkCard.astro`'s top-anchored crop needs. Skew protection mainly protects on-demand routes, actions and server islands, none of which exist here. Revisit if the site gets one of those, middleware or remote images.
+
 ### 2026-11-21
 
 - **No reverse CSS check against prose words** (issue #703, owner decision). `global.css`'s `@source not inline(...)` drops ten utilities that only English words in `src/` comments and prose generated, about 300 B gzip. A `check-dist.mjs` check failing on any built class no markup or script uses would stop new words creeping back, but was declined: a word that slips back costs a few dozen bytes, the check would fail CI over ordinary words in comments, and it needs an allowlist for classes rendered only in some states (`/blog/`'s `py-8` once a post publishes, `ContactForm.tsx`'s error styles, the lightbox's script-built classes). A periodic efficiency audit (as in #702) catches the creep instead. Don't re-raise on a future audit without asking again.
