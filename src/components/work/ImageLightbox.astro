@@ -8,11 +8,12 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
     class="m-0 max-h-none max-w-none border-none bg-black/90 p-0 scheme-dark"
 >
     <div class="relative flex h-dvh w-dvw flex-col p-4">
+        {/* Utilities, not a scoped <style>: Astro hashes that only on the pages using it, which a soft nav from another page's CSP blocks. Focus ring inset onto the dark fill, since outside it fails 3:1 over the backdrop. */}
         <button
             id="lightbox-close"
             type="button"
             aria-label="Close"
-            class="lightbox-btn absolute z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/15 forced-colors:border transition-colors hover:bg-black/80"
+            class="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-[max(0.75rem,env(safe-area-inset-right))] z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/15 forced-colors:border transition-colors hover:bg-black/80 focus-visible:outline-white focus-visible:-outline-offset-5"
         >
             <X
                 size={20}
@@ -25,7 +26,7 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
             id="lightbox-prev"
             type="button"
             aria-label="Previous image"
-            class="lightbox-btn absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/15 forced-colors:border transition-colors hover:bg-black/80 disabled:opacity-0"
+            class="absolute top-1/2 left-[max(0.5rem,env(safe-area-inset-left))] z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/15 forced-colors:border transition-colors hover:bg-black/80 focus-visible:outline-white focus-visible:-outline-offset-5 disabled:opacity-0"
         >
             <ChevronLeft
                 size={20}
@@ -38,7 +39,7 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
             id="lightbox-next"
             type="button"
             aria-label="Next image"
-            class="lightbox-btn absolute top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/15 forced-colors:border transition-colors hover:bg-black/80 disabled:opacity-0"
+            class="absolute top-1/2 right-[max(0.5rem,env(safe-area-inset-right))] z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white ring-1 ring-white/15 forced-colors:border transition-colors hover:bg-black/80 focus-visible:outline-white focus-visible:-outline-offset-5 disabled:opacity-0"
         >
             <ChevronRight
                 size={20}
@@ -78,28 +79,6 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
         </div>
     </div>
 </dialog>
-
-<style>
-    #lightbox-close {
-        top: max(0.75rem, env(safe-area-inset-top));
-        right: max(0.75rem, env(safe-area-inset-right));
-    }
-
-    #lightbox-prev {
-        left: max(0.5rem, env(safe-area-inset-left));
-    }
-
-    #lightbox-next {
-        right: max(0.5rem, env(safe-area-inset-right));
-    }
-
-    /* Inset onto the button's own dark fill: outside it, the ring sits over the
-       backdrop or screenshot, which the accent (or white) fails 3:1 against. */
-    .lightbox-btn:focus-visible {
-        outline-color: white;
-        outline-offset: -5px;
-    }
-</style>
 
 <script>
     // Module top-level code runs once per session -- re-run on astro:page-load
