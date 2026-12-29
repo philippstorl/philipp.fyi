@@ -71,6 +71,109 @@ test.describe('About page', () => {
         await expect(role.locator('summary')).toBeHidden()
     })
 
+    test('Back from a case study keeps opened highlights and the scroll position', async ({
+        page,
+    }) => {
+        // Guards issue #746: the router re-parsed /about/ with every <details> closed,
+        // so the scroll restored with them open landed past the role.
+        type MarkedWindow = Window & {
+            softNavMarker?: boolean
+            scrollAtClick?: number
+        }
+        await page.goto('/about/')
+        await page.evaluate(() => {
+            ;(window as MarkedWindow).softNavMarker = true
+        })
+        const timeline = page.getByRole('region', { name: 'Experience' })
+        const details = timeline
+            .locator('details')
+            .filter({ hasText: 'Owned the web tool stack' })
+        await details.getByText('Show 9 highlights').click()
+        await expect(details).toHaveJSProperty('open', true)
+
+        const link = timeline.locator('a[href="/work/storyblok-migration/"]')
+        await link.scrollIntoViewIfNeeded()
+        await link.evaluate((el) =>
+            el.addEventListener('click', () => {
+                // The offset the router saves for this entry.
+                ;(window as MarkedWindow).scrollAtClick = window.scrollY
+            }),
+        )
+        await link.click()
+        await expect(page).toHaveURL('/work/storyblok-migration/')
+
+        await page.goBack()
+        await expect(page).toHaveURL('/about/')
+        expect(
+            await page.evaluate(() => (window as MarkedWindow).softNavMarker),
+        ).toBe(true)
+        await expect(details).toHaveJSProperty('open', true)
+        await expect(link).toBeInViewport()
+        // The reveal transform may still be settling, so compare scroll offsets, not link tops.
+        const [scrollAtClick, scrollAfter] = await page.evaluate(() => [
+            (window as MarkedWindow).scrollAtClick ?? NaN,
+            window.scrollY,
+        ])
+        expect(Math.abs(scrollAfter! - scrollAtClick!)).toBeLessThanOrEqual(1)
+        await expect(
+            timeline.locator('details').filter({
+                hasText: 'Created the web development career track',
+            }),
+        ).toHaveJSProperty('open', false)
+    })
+
+    test('Back keeps opened highlights after a same-page hash link pushed an entry', async ({
+        page,
+    }) => {
+        await page.goto('/about/')
+        const details = page
+            .getByRole('region', { name: 'Experience' })
+            .locator('details')
+            .filter({ hasText: 'Owned the web tool stack' })
+        await details.getByText('Show 9 highlights').click()
+        await expect(details).toHaveJSProperty('open', true)
+        await page.locator('#skip-link').focus()
+        await page.keyboard.press('Enter')
+        await expect(page).toHaveURL('/about/#main-content')
+        await page.locator('main a[href="/work/storyblok-migration/"]').click()
+        await expect(page).toHaveURL('/work/storyblok-migration/')
+        await page.goBack()
+        await expect(page).toHaveURL('/about/#main-content')
+        await expect(details).toHaveJSProperty('open', true)
+    })
+
+    test('a new visit to /about/ under a reused history entry starts with highlights closed', async ({
+        page,
+    }) => {
+        const details = page
+            .getByRole('region', { name: 'Experience' })
+            .locator('details')
+            .filter({ hasText: 'Owned the web tool stack' })
+        const caseStudyLink = page.locator(
+            'main a[href="/work/storyblok-migration/"]',
+        )
+        await page.goto('/')
+        await page.locator('#about a[href="/about/"]').click()
+        await expect(page).toHaveURL('/about/')
+        await details.getByText('Show 9 highlights').click()
+        await caseStudyLink.click()
+        await expect(page).toHaveURL('/work/storyblok-migration/')
+        await page.goBack()
+        await expect(details).toHaveJSProperty('open', true)
+        await page.goBack()
+        await expect(page).toHaveURL('/')
+
+        // This push reuses the history index the opened /about/ had.
+        await page.locator('#about a[href="/about/"]').click()
+        await expect(page).toHaveURL('/about/')
+        await expect(details).toHaveJSProperty('open', false)
+        await caseStudyLink.click()
+        await expect(page).toHaveURL('/work/storyblok-migration/')
+        await page.goBack()
+        await expect(page).toHaveURL('/about/')
+        await expect(details).toHaveJSProperty('open', false)
+    })
+
     test('shows the tech stack section', async ({ page }) => {
         await page.goto('/about/')
         await expect(
