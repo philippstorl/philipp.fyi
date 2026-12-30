@@ -109,7 +109,7 @@ test.describe('Image lightbox', () => {
         // image, not position, so future images don't break this.
         const year2025 = page
             .locator('.prose')
-            .getByAltText('VOICES website homepage after the 2025 rebrand')
+            .getByAltText('VOICES website homepage in 2025')
         await openLightboxOn(page, year2025)
 
         await expect(page.locator('#lightbox-caption')).toHaveText(
@@ -149,7 +149,7 @@ test.describe('Image lightbox', () => {
         // testing prev/next sync, not the article's current opening image.
         const year2022 = page
             .locator('.prose')
-            .getByAltText('VOICES website homepage after the 2022 rebrand')
+            .getByAltText('VOICES website homepage in 2022')
         await openLightboxOn(page, year2022)
 
         await page.locator('#lightbox-next').click()
@@ -178,7 +178,7 @@ test.describe('Image lightbox', () => {
         // scroll reset the index goTo() had just set.
         const runs = await page
             .locator('.prose')
-            .getByAltText('VOICES website homepage after the 2022 rebrand')
+            .getByAltText('VOICES website homepage in 2022')
             .evaluate(async (img: HTMLElement) => {
                 const dialog = document.getElementById(
                     'lightbox',
