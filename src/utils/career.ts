@@ -68,3 +68,54 @@ export function getEntrySpan(entry: CareerEntry): {
         : (ends as string[]).sort().at(-1)
     return { start, end }
 }
+
+export function getCaseStudySlugs(career: CareerEntry[]): string[] {
+    return career.flatMap((entry) =>
+        entry.roles.flatMap((role) => role.caseStudies ?? []),
+    )
+}
+
+export interface CaseStudyCareerFacts {
+    slug: string
+    company: string
+    year: string
+}
+
+/** Throws unless each case study is linked from exactly one role of its own company, with its `year` inside that company's span. */
+export function assertCaseStudiesMatchCareer(
+    career: CareerEntry[],
+    caseStudies: CaseStudyCareerFacts[],
+    now: Date = new Date(),
+): void {
+    const linkedFrom = new Map<string, CareerEntry[]>()
+    for (const entry of career) {
+        for (const slug of getCaseStudySlugs([entry])) {
+            linkedFrom.set(slug, [...(linkedFrom.get(slug) ?? []), entry])
+        }
+    }
+    for (const { slug, company, year } of caseStudies) {
+        const entries = linkedFrom.get(slug) ?? []
+        const [entry] = entries
+        if (!entry || entries.length > 1) {
+            throw new Error(
+                `Case study "${slug}" must appear in exactly one career.ts role's caseStudies, found ${entries.length}`,
+            )
+        }
+        if (entry.company !== company) {
+            throw new Error(
+                `Case study "${slug}" has company "${company}", but career.ts links it from "${entry.company}"`,
+            )
+        }
+        const { start, end } = getEntrySpan(entry)
+        const firstYear = parseYearMonth(start).year
+        const lastYear = parseYearMonth(end ?? toYearMonth(now)).year
+        const [from, to = from] = year.split('–').map(Number)
+        if (!from || !to || from < firstYear || to > lastYear) {
+            const span =
+                firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`
+            throw new Error(
+                `Case study "${slug}" has year "${year}", outside ${company}'s ${span} in career.ts`,
+            )
+        }
+    }
+}

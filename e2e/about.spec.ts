@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { career } from '../src/data/career'
+import { getCaseStudySlugs } from '../src/utils/career'
 
 test.describe('About page', () => {
     test('shows heading, bio, and facts', async ({ page }) => {
@@ -42,7 +44,9 @@ test.describe('About page', () => {
         )
         await expect(timeline).toContainText('Oct 2026 – Present')
         const caseStudyLinks = timeline.locator('a[href^="/work/"]')
-        await expect(caseStudyLinks).toHaveCount(4)
+        await expect(caseStudyLinks).toHaveCount(
+            getCaseStudySlugs(career).length,
+        )
         for (const link of await caseStudyLinks.all()) {
             await expect(link).toHaveAttribute('href', /^\/work\/[a-z-]+\/$/)
         }
