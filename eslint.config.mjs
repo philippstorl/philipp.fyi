@@ -53,6 +53,11 @@ export default defineConfig(
                     message:
                         'Inline style attributes bypass the hash-only style-src CSP. Use a Tailwind arbitrary-value/arbitrary-property class instead.',
                 },
+                {
+                    selector: 'JSXAttribute[name.name=/^on[a-z]+$/i]',
+                    message:
+                        'Inline event handlers are blocked by the hash-only script-src CSP. Use an Astro <script> with addEventListener instead.',
+                },
             ],
         },
     },

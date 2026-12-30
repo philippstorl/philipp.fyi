@@ -7,8 +7,9 @@ import { recommendations } from '../src/data/recommendations.ts'
 
 // Built-output checks that no other gate sees: an em dash in site copy, a
 // case-study OG card that lost its cover panel (the route only warns), and a
-// class with no CSS rule (Tailwind silently drops a mistyped utility), and a
-// same-origin URL in markup with no built file behind it.
+// class with no CSS rule (Tailwind silently drops a mistyped utility), a
+// same-origin URL in markup with no built file behind it, and a data-reveal
+// block that breaks its own reveal.
 const root = path.resolve(import.meta.dirname, '..')
 
 const files = await listDistFiles()
@@ -41,6 +42,17 @@ const nodePattern = new RegExp(
 const attrPattern =
     /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g
 
+function parseAttrs(attrSource) {
+    const attrs = new Map()
+    for (const [, name, ...values] of (attrSource ?? '').matchAll(
+        attrPattern,
+    )) {
+        const value = values.find((v) => v != null) ?? ''
+        attrs.set(name.toLowerCase(), decodeEntities(value))
+    }
+    return attrs
+}
+
 // Start tags (with decoded attributes) and decoded text nodes, outside
 // comments and <script>/<style> content.
 function parse(html) {
@@ -62,14 +74,10 @@ function parse(html) {
     markup += html.slice(last)
     for (const [node, tagName, attrSource] of markup.matchAll(nodePattern)) {
         if (tagName) {
-            const attrs = new Map()
-            for (const [, name, ...values] of (attrSource ?? '').matchAll(
-                attrPattern,
-            )) {
-                const value = values.find((v) => v != null) ?? ''
-                attrs.set(name.toLowerCase(), decodeEntities(value))
-            }
-            tags.push({ name: tagName.toLowerCase(), attrs })
+            tags.push({
+                name: tagName.toLowerCase(),
+                attrs: parseAttrs(attrSource),
+            })
         } else if (!node.startsWith('<')) {
             texts.push(decodeEntities(node))
         }
@@ -94,6 +102,7 @@ const problems = {
     ogCover: [],
     classes: [],
     urls: new Set(),
+    reveal: new Set(),
 }
 
 // Em dashes (CLAUDE.md bans them in site copy). Checking dist/ skips code
@@ -338,11 +347,70 @@ for (const page of pages) {
     }
 }
 
+// data-reveal blocks (CLAUDE.md's scroll-reveal bullet): a transition-*
+// utility outranks the reveal's @layer base transition, so the block pops in
+// instead of fading, and the reveal's transform re-anchors a fixed descendant.
+const voidElements = new Set(
+    'area base br col embed hr img input link meta source track wbr'.split(' '),
+)
+const transitionClass = /(^|:)transition(-|$)/
+const fixedClass = /(^|:)fixed$/
+let revealCount = 0
+for (const page of pages) {
+    const markup = page.html.replace(
+        /<!--[\s\S]*?-->|<(script|style)(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>/gi,
+        '',
+    )
+    // Open elements, innermost last; end tags pop back to their match.
+    const open = []
+    for (const [tag, endName, startName, attrSource] of markup.matchAll(
+        new RegExp(
+            `</([a-zA-Z][\\w:-]*)\\s*>|<([a-zA-Z][\\w:-]*)${attrsSource}>`,
+            'g',
+        ),
+    )) {
+        if (endName) {
+            const at = open.findLastIndex(
+                (e) => e.name === endName.toLowerCase(),
+            )
+            if (at !== -1) open.length = at
+            continue
+        }
+        const name = startName.toLowerCase()
+        const attrs = parseAttrs(attrSource)
+        const classes = (attrs.get('class') ?? '').split(/\s+/).filter(Boolean)
+        const flat = tag.replace(/\s+/g, ' ')
+        const label = flat.length > 120 ? `${flat.slice(0, 120)}...` : flat
+        const reveal = attrs.has('data-reveal')
+        if (reveal) {
+            revealCount++
+            const transition = classes.find((c) => transitionClass.test(c))
+            if (transition)
+                problems.reveal.add(
+                    `${page.name}: ${label} has ${transition}, which overrides the reveal's fade (move it to a child element)`,
+                )
+        }
+        const block = open.findLast((e) => e.reveal)
+        const fixed = classes.find((c) => fixedClass.test(c))
+        if (block && fixed)
+            problems.reveal.add(
+                `${page.name}: ${label} is ${fixed} inside ${block.label}, whose reveal transform re-anchors it (move data-reveal off the ancestor)`,
+            )
+        if (!voidElements.has(name) && !/\/\s*$/.test(attrSource))
+            open.push({ name, reveal, label })
+    }
+}
+if (revealCount === 0)
+    problems.reveal.add(
+        'no element with data-reveal in dist/ (renamed attribute? update this check)',
+    )
+
 const headings = {
     emDash: 'Em dashes in site copy (reword, or see the exceptions in CLAUDE.md):',
     ogCover: 'Case-study OG cards without their cover panel:',
     classes:
         'Classes with no rule in the CSS their page loads (typo, or an unknown Tailwind utility/variant?):',
+    reveal: "data-reveal blocks with a transition-* class or a fixed descendant (see CLAUDE.md's scroll-reveal bullet):",
     urls: 'Same-origin URLs with no built file behind them (typo, missing trailing slash, or a page/asset that no longer builds?):',
 }
 let failed = false
@@ -360,5 +428,5 @@ if (failed) {
 }
 
 console.log(
-    `Dist check passed (${pages.length} pages: no em dash outside the allowed quotes, ${cardsWithCover} OG cover panels, all ${classTokens.size} classes have a rule, all ${urlCount} same-origin URLs resolve).`,
+    `Dist check passed (${pages.length} pages: no em dash outside the allowed quotes, ${cardsWithCover} OG cover panels, all ${classTokens.size} classes have a rule, all ${urlCount} same-origin URLs resolve, ${revealCount} data-reveal blocks without a transition-* class or fixed descendant).`,
 )

@@ -10,7 +10,10 @@ const root = path.resolve(import.meta.dirname, '..')
 
 // Exactly one rule may set it, across the whole file, and it has to cover pages.
 const cspRules = rulesSetting(
-    await loadHeaderRules(),
+    await loadHeaderRules().catch((error) => {
+        console.error(error.message)
+        process.exit(1)
+    }),
     'Content-Security-Policy',
 )
 if (cspRules.length !== 1) {
@@ -263,6 +266,14 @@ for (const directives of [['script-src-elem', 'script-src'], ['script-src']]) {
     ))
         unsafeScriptProblems.add(problem)
 }
+// Attributes a javascript: URL runs from, under script-src.
+const scriptUrlAttributes = new Set([
+    'href',
+    'xlink:href',
+    'src',
+    'action',
+    'formaction',
+])
 const upgradesInsecure =
     sourceList(headerPolicy, 'upgrade-insecure-requests') !== null
 // Which attributes load what, by element. <picture> sources take srcset
@@ -318,6 +329,77 @@ function linkKind(attrs) {
         return preloadKinds[(attrs.get('as') ?? '').toLowerCase()]
     return undefined
 }
+// URLs a stylesheet loads: @import under style-src, @font-face src under
+// font-src, any other url() (backgrounds, masks, cursors) under img-src.
+const cssString = String.raw`"((?:[^"\\\n]|\\[\s\S])*)"|'((?:[^'\\\n]|\\[\s\S])*)'`
+const cssUrl = String.raw`url\(\s*(?:${cssString}|([^)\s"']*))\s*\)`
+const firstGroup = (groups) => groups.find((v) => v != null) ?? ''
+const unescapeCssString = (s) => s.replace(/\\\n|\\([\s\S])/g, '$1')
+function cssUrls(css) {
+    const found = []
+    const collect = (text, kind, how) => {
+        for (const m of text.matchAll(new RegExp(cssUrl, 'gi')))
+            found.push({
+                raw: unescapeCssString(firstGroup(m.slice(1))),
+                kind,
+                how,
+            })
+    }
+    const rest = css
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(
+            new RegExp(String.raw`@import\s+(?:${cssUrl}|${cssString})`, 'gi'),
+            (...m) => {
+                const raw = firstGroup(m.slice(1, -2))
+                found.push({
+                    raw: unescapeCssString(raw),
+                    kind: 'style',
+                    how: '@import',
+                })
+                return ''
+            },
+        )
+        .replace(/@font-face\s*\{[^}]*\}/gi, (block) => {
+            collect(block, 'font', '@font-face src')
+            return ''
+        })
+    collect(rest, 'img', 'url()')
+    return found
+}
+// A same-origin stylesheet's URLs, its same-origin @imports' included, each
+// with the sheet it's in (relative URLs resolve against that sheet).
+const stylesheetCache = new Map()
+async function stylesheetRefs(sheetUrl, seen = new Set()) {
+    if (sheetUrl.origin !== siteOrigin || seen.has(sheetUrl.href)) return []
+    seen.add(sheetUrl.href)
+    if (!stylesheetCache.has(sheetUrl.href)) {
+        let css = null
+        try {
+            const file = path.join(dist, decodeURIComponent(sheetUrl.pathname))
+            css = await fs.readFile(file, 'utf8')
+        } catch {
+            // A missing file is check:dist's to report.
+        }
+        stylesheetCache.set(sheetUrl.href, css)
+    }
+    const css = stylesheetCache.get(sheetUrl.href)
+    if (css == null) return []
+    const sheet = sheetUrl.pathname.slice(1)
+    const refs = []
+    for (const ref of cssUrls(css)) {
+        refs.push({ ...ref, base: sheetUrl, sheet })
+        if (ref.kind !== 'style') continue
+        try {
+            refs.push(
+                ...(await stylesheetRefs(new URL(ref.raw, sheetUrl), seen)),
+            )
+        } catch {
+            // Unparseable; reported through its own entry.
+        }
+    }
+    return refs
+}
+
 // Inline elements' verdicts per page are identical, so decide each once.
 const headerVerdicts = new Map()
 
@@ -325,6 +407,8 @@ const problems = []
 const pages = []
 // "<kind> <hash>" -> the element and every page it appears on.
 const inlineElements = new Map()
+// Same shape, for inline elements before the meta CSP.
+const beforeMeta = new Map()
 // Same shape, for inline elements netlify.toml's header CSP blocks.
 const headerBlocked = new Map()
 // "<directive> <url>" -> the URL and every page it appears on.
@@ -373,6 +457,47 @@ for (const file of htmlFiles) {
     // The header governs every inline element; the meta CSP only what's
     // parsed after it, so BaseLayout's earlier dark-mode script is header-only.
     const metaEnd = meta.index + meta[0].length
+    const pageUrl = new URL(`/${page.split(path.sep).join('/')}`, siteOrigin)
+    // The header always; the meta CSP's script/style-src only after the meta.
+    const policiesFor = (kindOfUrl, afterMeta) => [
+        {
+            where: "netlify.toml's header",
+            effective: headerUrlDirectives[kindOfUrl],
+        },
+        ...(metaUrlDirectives[kindOfUrl] && afterMeta
+            ? [
+                  {
+                      where: "the meta CSP's",
+                      suffix: " (astro.config.mjs's security.csp)",
+                      effective: metaUrlDirectives[kindOfUrl],
+                  },
+              ]
+            : []),
+    ]
+    const checkUrl = (raw, base, kindOfUrl, afterMeta, label = raw) => {
+        let url
+        try {
+            url = new URL(raw, base)
+            if (upgradesInsecure && url.protocol === 'http:')
+                url.protocol = 'https:'
+        } catch {
+            url = null
+        }
+        for (const { where, suffix = '', effective } of policiesFor(
+            kindOfUrl,
+            afterMeta,
+        )) {
+            if (effective === 'unrestricted') continue
+            if (url && effective && allowsUrl(effective.sources, url)) continue
+            const directive = `${where} ${effective?.directive ?? `${directiveNames[kindOfUrl]} (missing, and no default-src)`}${suffix}`
+            record(
+                blockedUrls,
+                `${directive} ${label}`,
+                { directive, raw: label, kind: kindOfUrl },
+                page,
+            )
+        }
+    }
     for (const match of html.matchAll(tokenPattern)) {
         const [, name, attrSource, body] = match
         if (!name) continue
@@ -398,7 +523,18 @@ for (const file of htmlFiles) {
             )
         }
         if (!headerVerdicts.get(key)) record(headerBlocked, key, entry, page)
-        if (match.index >= metaEnd) record(inlineElements, key, entry, page)
+        const afterMeta = match.index >= metaEnd
+        record(afterMeta ? inlineElements : beforeMeta, key, entry, page)
+        if (kind === 'style') {
+            for (const { raw, kind: kindOfUrl, how } of cssUrls(body))
+                checkUrl(
+                    raw,
+                    pageUrl,
+                    kindOfUrl,
+                    afterMeta,
+                    `${raw} (${how} in an inline <style>)`,
+                )
+        }
     }
 
     // Hashes can't cover style="" attributes (that needs 'unsafe-hashes').
@@ -414,8 +550,29 @@ for (const file of htmlFiles) {
             `${page}: ${styled.length} style attribute(s), first on ${excerpt(styled[0][0])}`,
         )
     }
+    // Or on* handlers and javascript: URLs ('unsafe-hashes'/'unsafe-inline'),
+    // before the meta too, since a soft navigation inserts new head elements
+    // under the previous page's meta CSP.
+    for (const [tag, attrSource] of tags) {
+        for (const [attr, value] of parseAttrs(attrSource)) {
+            const reason = /^on[a-z]+$/.test(attr)
+                ? `${attr} handler`
+                : scriptUrlAttributes.has(attr) &&
+                    /^javascript:/i.test(
+                        decodeEntities(value)
+                            .replace(/[\t\n\r]/g, '')
+                            .trim(),
+                    )
+                  ? `javascript: URL in ${attr}`
+                  : null
+            if (reason) {
+                problems.push(
+                    `${page}: ${reason} on ${excerpt(tag)} is blocked (no 'unsafe-hashes' or 'unsafe-inline' in the meta CSP's script-src): use an Astro <script> with addEventListener instead`,
+                )
+            }
+        }
+    }
 
-    const pageUrl = new URL(`/${page.split(path.sep).join('/')}`, siteOrigin)
     // As for inline code, the meta CSP only governs what's parsed after it.
     const markupMetaEnd = [...markup.matchAll(metaPattern)]
         .filter(
@@ -433,45 +590,43 @@ for (const file of htmlFiles) {
                 : { ...urlAttributes[name] }
         if (name === 'input' && attrs.get('type')?.toLowerCase() !== 'image')
             delete loaders.src
+        const afterMeta = index >= markupMetaEnd
         for (const [attr, kindOfUrl] of Object.entries(loaders)) {
             if (!kindOfUrl || !attrs.has(attr)) continue
             const value = decodeEntities(attrs.get(attr))
             const raws = attr === 'srcset' ? srcsetUrls(value) : [value.trim()]
-            const policies = [
-                {
-                    where: "netlify.toml's header",
-                    effective: headerUrlDirectives[kindOfUrl],
-                },
-            ]
-            if (metaUrlDirectives[kindOfUrl] && index >= markupMetaEnd) {
-                policies.push({
-                    where: "the meta CSP's",
-                    suffix: " (astro.config.mjs's security.csp)",
-                    effective: metaUrlDirectives[kindOfUrl],
-                })
+            for (const raw of raws) checkUrl(raw, pageUrl, kindOfUrl, afterMeta)
+        }
+        // What the stylesheet itself loads, under the same policies as the
+        // <link> (only the header has a font-src/img-src).
+        if (
+            name === 'link' &&
+            linkKind(attrs) === 'style' &&
+            attrs.has('href')
+        ) {
+            let sheetUrl
+            try {
+                sheetUrl = new URL(
+                    decodeEntities(attrs.get('href')).trim(),
+                    pageUrl,
+                )
+            } catch {
+                continue
             }
-            for (const raw of raws) {
-                let url
-                try {
-                    url = new URL(raw, pageUrl)
-                    if (upgradesInsecure && url.protocol === 'http:')
-                        url.protocol = 'https:'
-                } catch {
-                    url = null
-                }
-                for (const { where, suffix = '', effective } of policies) {
-                    if (effective === 'unrestricted') continue
-                    if (url && effective && allowsUrl(effective.sources, url))
-                        continue
-                    const directive = `${where} ${effective?.directive ?? `${directiveNames[kindOfUrl]} (missing, and no default-src)`}${suffix}`
-                    record(
-                        blockedUrls,
-                        `${directive} ${raw}`,
-                        { directive, raw, kind: kindOfUrl },
-                        page,
-                    )
-                }
-            }
+            for (const {
+                raw,
+                kind: kindOfUrl,
+                how,
+                base,
+                sheet,
+            } of await stylesheetRefs(sheetUrl))
+                checkUrl(
+                    raw,
+                    base,
+                    kindOfUrl,
+                    afterMeta,
+                    `${raw} (${how} in ${sheet})`,
+                )
         }
     }
 }
@@ -482,6 +637,20 @@ const where = (list) =>
     list.length > 1 && list.length === pages.length
         ? 'every page'
         : list.join(', ')
+// Before the meta only the header applies, but only on a hard load: the
+// router keeps a head element every page shares and runs any other one under
+// the previous page's meta CSP, so a page-specific one needs its hash there.
+for (const { foundOn, ...entry } of beforeMeta.values()) {
+    if (foundOn.length === pages.length) continue
+    const label = `${entry.label} (before the meta CSP, but not on every page)`
+    for (const page of foundOn)
+        record(
+            inlineElements,
+            `before ${entry.kind} ${entry.hash}`,
+            { ...entry, label },
+            page,
+        )
+}
 for (const { kind, hash, label, foundOn } of inlineElements.values()) {
     const missingOn = pages
         .filter(({ allowed }) => allowed[kind] && !allowed[kind].has(hash))
@@ -537,5 +706,5 @@ if (problems.length > 0) {
 if (problems.length > 0 || unsafeScriptProblems.size > 0) process.exit(1)
 
 console.log(
-    `CSP check passed (${htmlFiles.length} pages, ${inlineElements.size} distinct inline scripts/styles after the meta CSP, all inline code and script/style/font/image/media/frame/object/form URLs allowed by both policies, no data:, blob: or wildcard script source, no style attributes).`,
+    `CSP check passed (${htmlFiles.length} pages, ${inlineElements.size} distinct inline scripts/styles after the meta CSP, all inline code and script/style/font/image/media/frame/object/form URLs (stylesheets' @import and url() included) allowed by both policies, no data:, blob: or wildcard script source, no style attributes, event-handler attributes or javascript: URLs).`,
 )
