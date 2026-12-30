@@ -97,6 +97,34 @@ test.describe('Scroll reveal, prefers-reduced-motion: no-preference', () => {
         expect(delays.slice(0, 4)).toEqual([0, 150, 300, 450])
     })
 
+    test('a timeline company heading reveals together with its date line and rule', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1280, height: 900 })
+        await page.goto('/about/')
+        const heading = page.getByRole('heading', {
+            level: 3,
+            name: 'Staffbase',
+        })
+        const block = heading.locator('xpath=..')
+        await expect(block).toHaveAttribute('data-reveal', '')
+        await expect(block).toHaveClass(/reveal-pending/)
+        await expect(block.locator('p')).toContainText('Mar 2018')
+        // The rule sits on each role, so it isn't drawn before them (#759).
+        const roles = block.locator('xpath=..').locator('ol > li[data-reveal]')
+        await expect(roles.first()).toHaveClass(/reveal-pending/)
+        expect(
+            await roles.evaluateAll((els) =>
+                els.every(
+                    (el) =>
+                        getComputedStyle(el).borderLeftWidth === '1px' &&
+                        getComputedStyle(el.parentElement!).borderLeftWidth ===
+                            '0px',
+                ),
+            ),
+        ).toBe(true)
+    })
+
     test('reveals again after a client-side navigation', async ({ page }) => {
         await page.goto('/about/')
         await page.evaluate(() =>

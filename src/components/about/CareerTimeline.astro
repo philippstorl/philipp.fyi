@@ -36,24 +36,25 @@ const headingId = 'experience-heading'
 
     <ol role="list" class="flex flex-col gap-12">
         {career.map((entry) => <li>
-            <h3
-                data-reveal
-                class="font-display text-xl leading-snug font-bold tracking-tight text-foreground"
-            >
-                {entry.company}
-            </h3>
-            {entry.roles.length > 1 && (
-                <CareerDates {...getEntrySpan(entry)} class="mt-1" />
-            )}
+            <div data-reveal>
+                <h3
+                    class="font-display text-xl leading-snug font-bold tracking-tight text-foreground"
+                >
+                    {entry.company}
+                </h3>
+                {entry.roles.length > 1 && (
+                    <CareerDates {...getEntrySpan(entry)} class="mt-1" />
+                )}
+            </div>
 
-            <ol
-                role="list"
-                class="mt-6 flex flex-col gap-10 border-l border-border pl-6"
-            >
-                {entry.roles.map((role) => <li data-reveal class="relative">
+            <ol role="list" class="mt-6">
+                {entry.roles.map((role) => <li
+                    data-reveal
+                    class="relative border-l border-border pb-10 pl-6 last:pb-0"
+                >
                     <span
                         aria-hidden="true"
-                        class="absolute top-1.5 -left-[1.8125rem] size-2.5 rounded-full bg-border-strong"
+                        class="absolute top-1.5 -left-[0.3125rem] size-2.5 rounded-full bg-border-strong"
                     />
                     <h4 class="font-bold text-foreground">{role.title}</h4>
                     <CareerDates
@@ -99,12 +100,12 @@ const headingId = 'experience-heading'
                             class="mt-1.5 flex flex-col gap-1.5 text-sm"
                         >
                             {caseStudyLinks(role.caseStudies).map((link) => <li>
-                                <a
-                                    href={link.href}
-                                    class="inline-flex items-center gap-1.5 text-accent"
-                                >
-                                    {link.title}
-                                    <span aria-hidden="true">→</span>
+                                <a href={link.href} class="text-accent">
+                                    {link.title}<span
+                                        aria-hidden="true"
+                                        class="ml-1.5"
+                                        >→</span
+                                    >
                                 </a>
                             </li>)}
                         </ul>

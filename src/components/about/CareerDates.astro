@@ -12,6 +12,10 @@ const { start, end, class: className } = Astro.props
 
 <p class:list={['text-sm text-muted', className]}>
     <time datetime={start}>{formatYearMonth(start)}</time> –
-    {end ? <time datetime={end}>{formatYearMonth(end)}</time> : 'Present'}
-    <span aria-hidden="true">·</span> {formatDuration(start, end)}
+    {end ? <time datetime={end}>{formatYearMonth(end)}</time> : 'Present'}<span
+        class="sr-only"
+        >,</span
+    >
+    <span aria-hidden="true">·</span>
+    {formatDuration(start, end)}
 </p>
