@@ -46,8 +46,14 @@ const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
             </ul>
         </nav>
 
-        <div class="flex items-center gap-1">
-            <ThemeToggle />
+        {/* With a larger default font the row runs out of rem before px (issue #748), so the script moves the theme toggle into #mobile-nav below 20rem (21.75rem once the 360px inset applies); keep in sync with its matchMedia query. */}
+        <div class="flex shrink-0 items-center gap-1">
+            <div
+                id="header-theme-toggle"
+                class="max-[20rem]:hidden min-[360px]:max-[21.75rem]:hidden"
+            >
+                <ThemeToggle />
+            </div>
 
             <button
                 id="nav-toggle"
@@ -110,6 +116,7 @@ const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
                 />
             </li>)}
         </ul>
+        <div id="mobile-nav-theme-toggle" class="px-3 pb-3 empty:hidden"></div>
     </nav>
 </header>
 
@@ -313,6 +320,38 @@ const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
             closeMenu()
         }
     })
+
+    // Matches #header-theme-toggle's hidden classes (issue #748).
+    const themeToggleInMenu = window.matchMedia(
+        '(width < 20rem), (360px <= width < 21.75rem)',
+    )
+    const headerThemeSlot = document.getElementById('header-theme-toggle')
+    const menuThemeSlot = document.getElementById('mobile-nav-theme-toggle')
+    const themeToggleGroup = document.querySelector('[data-theme-toggle]')
+    function placeThemeToggle() {
+        const slot = themeToggleInMenu.matches ? menuThemeSlot : headerThemeSlot
+        if (
+            !themeToggleGroup ||
+            !slot ||
+            themeToggleGroup.parentElement === slot
+        ) {
+            return
+        }
+        // Moving a node drops its focus; keep it on the button, or on the
+        // menu button if the button just went into the closed menu.
+        const focused = document.activeElement
+        const hadFocus =
+            focused instanceof HTMLElement && themeToggleGroup.contains(focused)
+        slot.append(themeToggleGroup)
+        if (!hadFocus) return
+        const visible = slot === headerThemeSlot || isMenuOpen()
+        ;(visible ? focused : toggle)?.focus({ preventScroll: true })
+    }
+    placeThemeToggle()
+    // The hidden classes only cover the time before this script. Left on, a
+    // resize can hide the slot, blurring a focused button, before 'change'.
+    headerThemeSlot?.removeAttribute('class')
+    themeToggleInMenu.addEventListener('change', placeThemeToggle)
 
     // inert has no media-query fallback -- close the menu once the
     // viewport crosses md so main/footer can't stay stranded inert.

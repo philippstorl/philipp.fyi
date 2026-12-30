@@ -971,6 +971,140 @@ test.describe('Navigation', () => {
         expect(layout.scrollWidth).toBeLessThanOrEqual(320)
     })
 
+    for (const [width, fontSize] of [
+        [320, 20],
+        [320, 24],
+        [360, 20],
+        [390, 24],
+    ] as const) {
+        test(`menu button stays on screen at ${width}px with a ${fontSize}px default font (issue #748)`, async ({
+            page,
+        }) => {
+            await setDefaultFontSize(page, fontSize)
+            await page.setViewportSize({ width, height: 640 })
+            await page.goto('/')
+            await page.evaluate(() => document.fonts.ready)
+
+            const toggle = page.locator('#nav-toggle')
+            const box = await toggle.boundingBox()
+            expect(box).not.toBeNull()
+            if (!box) return
+            expect(box.x).toBeGreaterThanOrEqual(0)
+            expect(box.x + box.width).toBeLessThanOrEqual(width)
+            expect(
+                await page.evaluate(
+                    () =>
+                        document.documentElement.scrollWidth -
+                        document.documentElement.clientWidth,
+                ),
+            ).toBe(0)
+
+            // The theme toggle moved into the menu rather than off the row.
+            const theme = page.getByRole('group', { name: 'Color theme' })
+            await expect(theme).toBeHidden()
+            await toggle.click()
+            await expect(page.locator('#mobile-nav')).toContainText('Contact')
+            await expect(
+                page.locator('#mobile-nav').locator(theme),
+            ).toBeVisible()
+            await page.getByRole('button', { name: 'Dark mode' }).click()
+            await expect(page.locator('html')).toHaveClass(/\bdark\b/)
+
+            // And back into the header once the row has room again.
+            await page.setViewportSize({ width: 700, height: 640 })
+            await expect(
+                page.locator('#site-header > div').locator(theme),
+            ).toBeVisible()
+        })
+    }
+
+    test('a focused theme button hands focus to the menu button when it moves into the menu (issue #748)', async ({
+        page,
+    }) => {
+        await setDefaultFontSize(page, 24)
+        await page.setViewportSize({ width: 700, height: 640 })
+        await page.goto('/')
+        const dark = page.getByRole('button', { name: 'Dark mode' })
+        await dark.focus()
+        await page.setViewportSize({ width: 390, height: 640 })
+        await expect(page.locator('#nav-toggle')).toBeFocused()
+
+        // With the menu open the button stays visible, so it keeps focus.
+        await page.locator('#nav-toggle').click()
+        await dark.focus()
+        await page.setViewportSize({ width: 700, height: 640 })
+        await expect(dark).toBeFocused()
+    })
+
+    test('no page crosses the viewport edge at 320px with a 24px default font (issue #748)', async ({
+        page,
+    }) => {
+        test.slow()
+        await setDefaultFontSize(page, 24)
+        await page.setViewportSize({ width: 320, height: 640 })
+        for (const { reportedPath, gotoPath } of pages) {
+            await page.goto(gotoPath)
+            await page.evaluate(() => document.fonts.ready)
+            const result = await page.evaluate(() => {
+                document.querySelectorAll('details').forEach((d) => {
+                    d.open = true
+                })
+                const vw = document.documentElement.clientWidth
+                const offenders: string[] = []
+                const describe = (el: Element) =>
+                    `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''} "${(el.textContent ?? '').trim().slice(0, 30)}"`
+                const skip = (el: Element) =>
+                    el.closest('.sr-only, astro-dev-toolbar') !== null
+                for (const el of document.querySelectorAll('body *')) {
+                    if (skip(el)) continue
+                    const rect = el.getBoundingClientRect()
+                    if (rect.width === 0) continue
+                    if (rect.left < -0.5 || rect.right > vw + 0.5) {
+                        offenders.push(`box ${describe(el)}`)
+                    }
+                    // Words clipped inside an overflow-hidden card count too;
+                    // truncate's ellipsis is deliberate.
+                    const style = getComputedStyle(el)
+                    if (
+                        style.overflowX !== 'visible' &&
+                        style.textOverflow !== 'ellipsis' &&
+                        !el.matches('img, picture, [class*="aspect-"]') &&
+                        el.scrollWidth > el.clientWidth + 1
+                    ) {
+                        offenders.push(`clipped ${describe(el)}`)
+                    }
+                }
+                const walker = document.createTreeWalker(
+                    document.body,
+                    NodeFilter.SHOW_TEXT,
+                )
+                for (
+                    let node = walker.nextNode();
+                    node;
+                    node = walker.nextNode()
+                ) {
+                    const parent = node.parentElement
+                    // Truncate's clipped text runs past its ellipsis by design.
+                    if (!parent || skip(parent) || parent.closest('.truncate'))
+                        continue
+                    const range = document.createRange()
+                    range.selectNodeContents(node)
+                    for (const rect of range.getClientRects()) {
+                        if (rect.width > 0 && rect.right > vw + 0.5) {
+                            offenders.push(`text ${describe(parent)}`)
+                        }
+                    }
+                }
+                return {
+                    overflow: document.documentElement.scrollWidth - vw,
+                    offenders: [...new Set(offenders)],
+                }
+            })
+            expect(result.offenders, reportedPath).toEqual([])
+            expect(result.overflow, reportedPath).toBe(0)
+        }
+    })
+
     test('header fits a sixth nav link at 768px with the logo on one line (issue #538)', async ({
         page,
     }) => {

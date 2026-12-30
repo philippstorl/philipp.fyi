@@ -266,6 +266,23 @@ test.describe('Scroll reveal, prefers-reduced-motion: no-preference', () => {
         await expect(contact).not.toHaveClass(/reveal-pending/)
     })
 
+    for (const path of ['/', '/about/']) {
+        test(`reveals everything when the viewport grows past ${path}'s height`, async ({
+            page,
+        }) => {
+            // No scroll event fires once the page stops scrolling (issue #747).
+            await page.setViewportSize({ width: 1280, height: 700 })
+            await page.goto(path)
+            await waitForSetups(page, 1)
+            await expect(page.locator(PENDING).first()).toBeAttached()
+            const height = await page.evaluate(
+                () => document.documentElement.scrollHeight,
+            )
+            await page.setViewportSize({ width: 1280, height: height + 50 })
+            await expect(page.locator(PENDING)).toHaveCount(0)
+        })
+    }
+
     test('pending elements print visible', async ({ page }) => {
         await page.goto('/')
         await expect(page.locator('#contact p[data-reveal]')).toHaveClass(
