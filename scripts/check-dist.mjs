@@ -357,18 +357,16 @@ const transitionClass = /(^|:)transition(-|$)/
 const fixedClass = /(^|:)fixed$/
 let revealCount = 0
 for (const page of pages) {
-    const markup = page.html.replace(
-        /<!--[\s\S]*?-->|<(script|style)(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>/gi,
-        '',
-    )
     // Open elements, innermost last; end tags pop back to their match.
+    // Comments and script/style bodies match first and are skipped whole.
     const open = []
-    for (const [tag, endName, startName, attrSource] of markup.matchAll(
+    for (const [tag, , endName, startName, attrSource] of page.html.matchAll(
         new RegExp(
-            `</([a-zA-Z][\\w:-]*)\\s*>|<([a-zA-Z][\\w:-]*)${attrsSource}>`,
-            'g',
+            `<!--[\\s\\S]*?-->|<(script|style)(?=[\\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>[\\s\\S]*?</\\1\\s*>|</([a-zA-Z][\\w:-]*)\\s*>|<([a-zA-Z][\\w:-]*)${attrsSource}>`,
+            'gi',
         ),
     )) {
+        if (!endName && !startName) continue
         if (endName) {
             const at = open.findLastIndex(
                 (e) => e.name === endName.toLowerCase(),
