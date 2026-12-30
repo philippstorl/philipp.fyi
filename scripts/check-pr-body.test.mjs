@@ -6,6 +6,11 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { findBodyProblems } from './check-pr-body.js'
 
+const body = (...numbers) =>
+    `${numbers.map((n) => `Resolves #${n}`).join('\n')}\n\n${numbers
+        .map((n) => `- #${n}`)
+        .join('\n')}\n\n## Summary\n\n- x\n\n## Test plan\n\n- [x] y\n`
+
 const script = path.join(import.meta.dirname, 'check-pr-body.js')
 const good =
     'Resolves #12\n\n- #12\n\n## Summary\n\n- x\n\n## Test plan\n\n- [x] y\n'
@@ -154,7 +159,7 @@ test('checks every gh pr command it can find (#661)', () => {
     }
     for (const command of [
         `gh pr create --body '${missingBullet}' --body '${good}'`,
-        'gh pr create --fill & git commit -F bad.md',
+        'gh pr edit 5 --add-label x & git commit -F bad.md',
     ]) {
         assert.equal(runHook(command, dir).status, 0, command)
     }
@@ -185,8 +190,9 @@ test('lets through commands it does not check or cannot read', () => {
         'gh pr create --title t --body-file -',
         'gh pr create --title t --body-file /nonexistent/body.md',
         'git status',
-        'git checkout -b feat && gh pr create --fill',
-        'git commit -F msg.txt && gh pr create --fill',
+        'git checkout -b feat && gh pr edit 5 --add-reviewer x',
+        'git commit -F msg.txt && gh pr edit 5 --add-label x',
+        'gh pr edit 5 --fill',
         'git commit -m "docs: gh pr edit --body x"',
         `git commit -m "$(cat <<'EOF'\nfix: x\n\ngh pr create --body y\nEOF\n)"`,
         'gh pr create --title t --body "$BODY"',
@@ -199,4 +205,93 @@ test('lets through commands it does not check or cannot read', () => {
         encoding: 'utf8',
     })
     assert.equal(garbage.status, 0)
+})
+
+test('accepts stacked closing links and checks every one (#764)', () => {
+    assert.deepEqual(findBodyProblems(body(450, 467)), [])
+    assert.deepEqual(
+        findBodyProblems(
+            body(450, 467).replace('- #450\n- #467', '- #467\n- #450'),
+        ),
+        [],
+    )
+    // One block per link also works.
+    assert.deepEqual(
+        findBodyProblems(
+            body(12).replace(
+                '## Summary',
+                'Relates to #13\n\n- #13\n\n## Summary',
+            ),
+        ),
+        [],
+    )
+    const secondMissing = body(12).replace(
+        '## Summary',
+        'Resolves #13\n\n## Summary',
+    )
+    assert.deepEqual(findBodyProblems(secondMissing).length, 1)
+    assert.match(findBodyProblems(secondMissing)[0], /- #13/)
+    const stackedMissing = body(450, 467).replace('- #467\n', '')
+    assert.equal(findBodyProblems(stackedMissing).length, 1)
+    assert.match(findBodyProblems(stackedMissing)[0], /- #467/)
+    assert.equal(runHook(`gh pr create --body '${body(450, 467)}'`).status, 0)
+    assert.equal(runHook(`gh pr create --body '${secondMissing}'`).status, 2)
+})
+
+test('blocks gh pr create that builds its own body (#764)', () => {
+    for (const command of [
+        'gh pr create --fill',
+        'gh pr create -f --draft',
+        'gh pr create --fill-first',
+        'gh pr create --title t --fill-verbose',
+        'gh pr new --fill',
+        'gh pr create -T .github/pull_request_template.md',
+        'gh pr create --template=x.md',
+    ]) {
+        const run = runHook(command)
+        assert.equal(run.status, 2, command)
+        assert.match(run.stderr, /--body-file/, command)
+    }
+    assert.equal(runHook(`gh pr create --fill --body '${good}'`).status, 0)
+    assert.equal(
+        runHook(`gh pr create --title "a --fill b" --body '${good}'`).status,
+        0,
+    )
+})
+
+test('reads gh pr new, attached -F and cat -- (#764)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-body-'))
+    fs.writeFileSync(path.join(dir, 'bad.md'), missingBullet)
+    fs.writeFileSync(path.join(dir, 'good.md'), good)
+    for (const name of ['bad.md', 'good.md']) {
+        const status = name === 'bad.md' ? 2 : 0
+        for (const command of [
+            `gh pr new --body-file ${name}`,
+            `gh pr create -F${name}`,
+            `gh pr create --body "$(cat -- ${name})"`,
+        ]) {
+            assert.equal(runHook(command, dir).status, status, command)
+        }
+    }
+})
+
+test('runs through a symlinked directory (#764)', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pr-body-'))
+    const link = path.join(dir, 'scripts')
+    fs.symlinkSync(import.meta.dirname, link, 'dir')
+    const run = spawnSync(
+        process.execPath,
+        [path.join(link, 'check-pr-body.js')],
+        {
+            input: JSON.stringify({
+                tool_name: 'Bash',
+                tool_input: {
+                    command: `gh pr create --body '${missingBullet}'`,
+                },
+                cwd: dir,
+            }),
+            encoding: 'utf8',
+        },
+    )
+    assert.equal(run.status, 2)
 })

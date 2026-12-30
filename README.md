@@ -53,9 +53,9 @@ npm run dev:astro  # http://localhost:4321
 | `npm run check:page-coverage`         | Fail if `contrast-pages.mjs` and `dist/` differ, a `<p>` nests a block or the sitemap lists a noindex page or misses an indexable one; then runs `check:dist` |
 | `npm run check:dist`                  | Fail on a `dist/` em dash, an OG card missing its cover panel, a class with no CSS rule, a dead same-origin URL or a `data-reveal` block with a transition    |
 | `npm run check:csp`                   | Fail if `dist/` has code, a handler or a URL (markup or CSS) either CSP blocks, `script-src` allows `data:` or a wildcard, or a `_headers` file exists        |
-| `npm run check:learnings`             | Check the SessionStart hook's LEARNINGS.md digest, then `check:hooks`                                                                                         |
-| `npm run check:hooks`                 | Run the Stop hook's doc-sync nudge in a temp repo and check its output                                                                                        |
-| `npm run test:hooks`                  | Unit-test the PreToolUse hook that checks PR descriptions                                                                                                     |
+| `npm run check:learnings`             | Check the SessionStart hook's LEARNINGS.md digest, then `check:hooks` and `test:hooks`                                                                        |
+| `npm run check:hooks`                 | Run the Stop hook's doc-sync nudge in a temp repo and the PR-body hook's command, and check their output                                                      |
+| `npm run test:hooks`                  | Unit-test the PreToolUse hook that checks PR descriptions and the LEARNINGS.md check                                                                          |
 | `npm run check:audit`                 | Audit all dependencies for high-severity vulnerabilities                                                                                                      |
 | `npm run format`                      | Format all files with Prettier                                                                                                                                |
 | `npm run format:check`                | Check formatting without writing (used in CI)                                                                                                                 |
