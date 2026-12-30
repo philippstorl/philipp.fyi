@@ -139,6 +139,69 @@ test.describe('Scroll reveal, prefers-reduced-motion: no-preference', () => {
         await expect.poll(() => pendingOnScreen(page)).toBe(0)
     })
 
+    test('hides nothing on screen after a hard load with a text fragment', async ({
+        page,
+    }) => {
+        // Chrome strips the directive from location.hash (issue #767).
+        await page.setViewportSize({ width: 1280, height: 900 })
+        // Marks every block that was ever hidden, since its fade-in can
+        // finish before the scroll settles.
+        await page.addInitScript(() => {
+            new MutationObserver((records) => {
+                for (const { target } of records)
+                    if (
+                        target instanceof HTMLElement &&
+                        target.classList.contains('reveal-pending')
+                    )
+                        target.dataset.wasPending = ''
+            }).observe(document, {
+                subtree: true,
+                attributeFilter: ['class'],
+            })
+        })
+        await page.goto('/')
+        // The match sits in a closed timeline <details>, which Chrome opens.
+        // Chromium ignores text directives without a user gesture, so click a
+        // link; data-astro-reload makes it a hard load, as from a search result.
+        await page.evaluate(() => {
+            const a = document.createElement('a')
+            a.href =
+                '/about/#:~:text=Sustained%20a%20Vancouver%2Dbased%20direct%20report'
+            a.setAttribute('data-astro-reload', '')
+            a.id = 'text-fragment-link'
+            a.textContent = 'Text fragment'
+            document.body.prepend(a)
+        })
+        await page.locator('#text-fragment-link').click()
+        await expect(page).toHaveURL('/about/')
+        await waitForSetups(page, 1)
+        // Wait for Chrome's scroll to the match to settle.
+        let last = -1
+        await expect
+            .poll(async () => {
+                const y = await page.evaluate(() => window.scrollY)
+                const settled = y > 0 && y === last
+                last = y
+                return settled
+            })
+            .toBe(true)
+        const onScreen = await page.evaluate(() =>
+            [...document.querySelectorAll('[data-reveal]')]
+                .filter((el) => {
+                    const box = el.getBoundingClientRect()
+                    return box.top < window.innerHeight && box.bottom > 0
+                })
+                .map((el) => ({
+                    opacity: Number(getComputedStyle(el).opacity),
+                    wasPending: el.hasAttribute('data-was-pending'),
+                })),
+        )
+        expect(onScreen.length).toBeGreaterThan(0)
+        expect(onScreen).toEqual(
+            onScreen.map(() => ({ opacity: 1, wasPending: false })),
+        )
+    })
+
     test('reveals a pending block as soon as focus moves into it', async ({
         page,
     }) => {

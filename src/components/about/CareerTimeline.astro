@@ -61,7 +61,10 @@ const headingId = 'experience-heading'
                         end={role.end}
                         class="mt-1"
                     />
-                    {role.highlights.length > 0 && <details class="group mt-1">
+                    {role.highlights.length > 0 && <details
+                        data-career-highlights
+                        class="group mt-1"
+                    >
                         <summary
                             class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm text-muted transition-colors duration-150 hover:text-foreground print:hidden [&::-webkit-details-marker]:hidden"
                         >
@@ -111,3 +114,69 @@ const headingId = 'experience-heading'
         </li>)}
     </ol>
 </section>
+
+<script>
+    // The router's Back/Forward re-parses this page with every <details>
+    // closed, then restores a scrollY measured with them open (#746). Keep
+    // the open ones per history entry in module scope, which survives soft
+    // navigations (like ContactForm's draft, #545), and reopen them before
+    // the swap so the restored scroll lands where it was. Not sessionStorage:
+    // /privacy/ promises a single stored preference.
+    const SELECTOR = 'details[data-career-highlights]'
+    const openByEntry = new Map<string, number[]>()
+
+    function entryKey() {
+        const state = history.state as {
+            index?: number
+            sequence?: string
+        } | null
+        if (typeof state?.index !== 'number') return null
+        return `${state.sequence ?? ''}:${state.index}:${location.pathname}`
+    }
+
+    function record() {
+        const key = entryKey()
+        if (!key) return
+        const open = Array.from(
+            document.querySelectorAll<HTMLDetailsElement>(SELECTOR),
+        ).flatMap((details, i) => (details.open ? [i] : []))
+        if (open.length > 0) openByEntry.set(key, open)
+        else openByEntry.delete(key)
+    }
+
+    // `toggle` doesn't bubble, so listen in the capture phase.
+    document.addEventListener(
+        'toggle',
+        (event) => {
+            if ((event.target as Element | null)?.matches?.(SELECTOR)) record()
+        },
+        true,
+    )
+    // Catches a toggle made before this module loaded.
+    record()
+
+    let navigationType: string | undefined
+    document.addEventListener('astro:before-swap', (event) => {
+        const swap = event as Event & {
+            navigationType?: string
+            newDocument?: Document
+        }
+        navigationType = swap.navigationType
+        // On a push or replace, history.state is still the entry being left,
+        // which a same-page hash link may have pushed without a swap.
+        if (navigationType !== 'traverse') record()
+        if (navigationType !== 'traverse' || !swap.newDocument) return
+        const key = entryKey()
+        const open = key ? openByEntry.get(key) : undefined
+        if (!open) return
+        const all = swap.newDocument.querySelectorAll(SELECTOR)
+        for (const i of open) all[i]?.setAttribute('open', '')
+    })
+    // A push or replace shows a fresh, closed page under its entry, so drop
+    // what an earlier page at a reused index had open. After the swap,
+    // history.state is already the new entry; astro:page-load can come
+    // too late, after a quick Back has moved it on.
+    document.addEventListener('astro:after-swap', () => {
+        if (navigationType !== 'traverse') record()
+    })
+</script>
