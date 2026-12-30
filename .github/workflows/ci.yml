@@ -7,9 +7,11 @@ on:
     workflow_dispatch:
 
 # Only PR runs cancel superseded ones, so every main push gets a complete run
-# and a failure points at the merge that caused it (#666).
+# and a failure points at the merge that caused it (#666). Non-PR runs group
+# per commit: a shared group keeps one pending run and cancels older queued
+# ones even without cancel-in-progress (#766).
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
+    group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Explicit so least privilege doesn't depend on the repo's default token setting.
