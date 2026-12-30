@@ -103,7 +103,27 @@ test.describe('Home page', () => {
         const cards = page.locator('#work article')
         await expect(cards).toHaveCount(4)
         for (const card of await cards.all()) {
-            await expect(card).toContainText(/Staffbase · \d{4}/)
+            await expect(card).toContainText(/Staffbase, · \d{4}/)
+            // The title comes first in the DOM, so heading navigation reads
+            // the company and year after it, while the meta row stays on top
+            // visually (#759).
+            const heading = card.getByRole('heading', { level: 3 })
+            const meta = card.getByText(/^Staffbase/)
+            expect(
+                await heading.evaluate(
+                    (h, m) =>
+                        !!(
+                            h.compareDocumentPosition(m!) &
+                            Node.DOCUMENT_POSITION_FOLLOWING
+                        ),
+                    await meta.elementHandle(),
+                ),
+            ).toBe(true)
+            const [headingBox, metaBox] = await Promise.all([
+                heading.boundingBox(),
+                meta.boundingBox(),
+            ])
+            expect(metaBox!.y).toBeLessThan(headingBox!.y)
         }
     })
 

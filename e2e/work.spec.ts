@@ -35,7 +35,23 @@ for (const { slug, title, year, role } of caseStudies) {
             title,
         )
         const header = page.locator('#main-content header')
-        await expect(header).toContainText(`Staffbase · ${year}`)
+        await expect(header).toContainText(`Staffbase, · ${year}`)
+        // Read after the title, shown above it (#759).
+        const h1 = header.getByRole('heading', { level: 1 })
+        const meta = header.getByText(/^Staffbase/)
+        expect(
+            await h1.evaluate(
+                (h, m) =>
+                    !!(
+                        h.compareDocumentPosition(m!) &
+                        Node.DOCUMENT_POSITION_FOLLOWING
+                    ),
+                await meta.elementHandle(),
+            ),
+        ).toBe(true)
+        expect((await meta.boundingBox())!.y).toBeLessThan(
+            (await h1.boundingBox())!.y,
+        )
         await expect(header).toContainText(`Role: ${role}`)
         // Exact names keep the decorative "←" out of them; NVDA reads it as
         // "left arrow" (issue #500).

@@ -35,8 +35,9 @@ test.describe('About page', () => {
             'Lead Web Developer',
             'Senior Web Developer',
         ])
+        // The sr-only comma stands in for the aria-hidden middot (#759).
         await expect(timeline).toContainText(
-            'Mar 2018 – Sep 2026 · 8 years 7 months',
+            'Mar 2018 – Sep 2026, · 8 years 7 months',
         )
         await expect(timeline.locator('time').first()).toHaveAttribute(
             'datetime',
@@ -49,6 +50,41 @@ test.describe('About page', () => {
         )
         for (const link of await caseStudyLinks.all()) {
             await expect(link).toHaveAttribute('href', /^\/work\/[a-z-]+\/$/)
+        }
+    })
+
+    test('case-study arrows wrap with the last word of their link', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 320, height: 700 })
+        await page.goto('/about/')
+        const links = page.locator(
+            'section[aria-labelledby="experience-heading"] a[href^="/work/"]',
+        )
+        await expect(links).toHaveCount(4)
+        // At 320px every title wraps; inline-flex used to park the arrow at
+        // the column edge between the lines (#759).
+        const placements = await links.evaluateAll((els) =>
+            els.map((a) => {
+                const range = document.createRange()
+                range.selectNodeContents(a.firstChild!)
+                const rects = [...range.getClientRects()]
+                const last = rects[rects.length - 1]!
+                const arrow = a
+                    .querySelector('[aria-hidden="true"]')!
+                    .getBoundingClientRect()
+                return {
+                    lines: new Set(rects.map((r) => Math.round(r.top))).size,
+                    gap: Math.round(arrow.left - last.right),
+                    sameLine: Math.abs(arrow.top - last.top) < 2,
+                }
+            }),
+        )
+        for (const placement of placements) {
+            expect(placement.lines).toBeGreaterThan(1)
+            expect(placement.sameLine).toBe(true)
+            expect(placement.gap).toBeGreaterThanOrEqual(4)
+            expect(placement.gap).toBeLessThanOrEqual(8)
         }
     })
 
