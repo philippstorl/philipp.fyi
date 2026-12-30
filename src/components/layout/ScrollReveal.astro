@@ -94,6 +94,7 @@
             el.classList.add(PENDING_CLASS)
             observer.observe(el)
         }
+        revealIfAtBottom()
     }
 
     // A focused control must never stay invisible (WCAG 2.4.7): focus can
@@ -105,30 +106,29 @@
         if (block instanceof HTMLElement) reveal([block])
     })
 
-    // On a tall viewport the last blocks may never reach the 85% line.
-    let scrollFrame = 0
-    window.addEventListener(
-        'scroll',
-        () => {
-            if (!observer || scrollFrame) return
-            scrollFrame = requestAnimationFrame(() => {
-                scrollFrame = 0
-                const root = document.documentElement
-                if (
-                    window.scrollY + window.innerHeight >=
-                    root.scrollHeight - 2
-                )
-                    reveal(
-                        Array.from(
-                            document.querySelectorAll<HTMLElement>(
-                                PENDING_SELECTOR,
-                            ),
-                        ),
-                    )
-            })
-        },
-        { passive: true },
-    )
+    // On a tall viewport the last blocks may never reach the 85% line, and a
+    // viewport that grows until the page stops scrolling fires no scroll (#747).
+    function revealIfAtBottom() {
+        if (!observer) return
+        const root = document.documentElement
+        if (window.scrollY + window.innerHeight >= root.scrollHeight - 2)
+            reveal(
+                Array.from(
+                    document.querySelectorAll<HTMLElement>(PENDING_SELECTOR),
+                ),
+            )
+    }
+
+    let checkFrame = 0
+    function scheduleBottomCheck() {
+        if (!observer || checkFrame) return
+        checkFrame = requestAnimationFrame(() => {
+            checkFrame = 0
+            revealIfAtBottom()
+        })
+    }
+    window.addEventListener('scroll', scheduleBottomCheck, { passive: true })
+    window.addEventListener('resize', scheduleBottomCheck)
 
     document.addEventListener('astro:before-preparation', (event) => {
         softNavigationType =
