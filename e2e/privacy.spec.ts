@@ -105,6 +105,22 @@ test.describe('Privacy policy page', () => {
         )
     })
 
+    test('prose inline code has no literal backticks (issue #760)', async ({
+        page,
+    }) => {
+        // No published page has inline code yet, so add one to the shared prose wrapper.
+        await page.goto('/privacy/')
+        const pseudoContent = await page.evaluate(() => {
+            const code = document.createElement('code')
+            code.textContent = 'npm test'
+            document.querySelector('article p')?.append(code)
+            return ['::before', '::after'].map(
+                (pseudo) => getComputedStyle(code, pseudo).content,
+            )
+        })
+        expect(pseudoContent).toEqual(['none', 'none'])
+    })
+
     test('external links carry the correct href and a new-tab accessible-name suffix', async ({
         page,
     }) => {

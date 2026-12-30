@@ -3,11 +3,21 @@ import { ChevronDown } from 'lucide-react'
 import CareerDates from './CareerDates.astro'
 import { career } from '@/data/career'
 import { getPublishedEntries } from '@/utils/collections'
-import { getEntrySpan } from '@/utils/career'
+import { assertCaseStudiesMatchCareer, getEntrySpan } from '@/utils/career'
 import { stripContentExtension } from '@/utils/slug'
 
+const caseStudies = await getPublishedEntries('work')
+assertCaseStudiesMatchCareer(
+    career,
+    caseStudies.map((entry) => ({
+        slug: stripContentExtension(entry.id),
+        company: entry.data.company,
+        year: entry.data.year,
+    })),
+)
+
 const caseStudyTitles = new Map(
-    (await getPublishedEntries('work')).map((entry) => [
+    caseStudies.map((entry) => [
         stripContentExtension(entry.id),
         entry.data.title,
     ]),
