@@ -124,6 +124,52 @@ test.describe('Print layout (issue #533)', () => {
         await context.close()
     })
 
+    // Chromium prints at the current scroll offset, so a sticky header landed
+    // mid-document over the text after scrolling (issue #745).
+    test('the header prints in flow at the top, without its screen inset', async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 718, height: 900 })
+        await page.goto('/about/')
+        await page.evaluate(() => window.scrollTo(0, 600))
+        const header = page.locator('#site-header')
+        const layout = () =>
+            header.evaluate((el) => {
+                const style = getComputedStyle(el)
+                return {
+                    position: style.position,
+                    paddingTop: style.paddingTop,
+                    paddingLeft: style.paddingLeft,
+                }
+            })
+        expect((await layout()).position).toBe('sticky')
+
+        await page.emulateMedia({ media: 'print' })
+        expect(await layout()).toEqual({
+            position: 'static',
+            paddingTop: '0px',
+            paddingLeft: '0px',
+        })
+    })
+
+    test('without JavaScript the header prints in flow too', async ({
+        browser,
+    }) => {
+        const context = await browser.newContext({
+            javaScriptEnabled: false,
+            viewport: { width: 718, height: 900 },
+        })
+        const page = await context.newPage()
+        await page.goto('/about/')
+        await page.emulateMedia({ media: 'print' })
+        // noscript:max-md:relative outranks print:static; both are in flow.
+        const position = await page
+            .locator('#site-header')
+            .evaluate((el) => getComputedStyle(el).position)
+        expect(['static', 'relative']).toContain(position)
+        await context.close()
+    })
+
     const afterContent = (link: Locator) =>
         link.evaluate((el) => getComputedStyle(el, '::after').content)
     const linkedIn = 'a[href*="linkedin.com/in/philipp-storl"]'

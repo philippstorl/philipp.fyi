@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
+import sharp from 'sharp'
 import { navItems } from '../src/data/navigation'
 import { pages } from '../scripts/contrast-pages.mjs'
 import { expectThemeColor } from './helpers/theme-color'
@@ -518,75 +519,148 @@ test.describe('Navigation', () => {
         await expect.poll(readButtons).toEqual(expected(0))
     })
 
-    test('active nav link and pressed theme button keep a visible cue in forced-colors mode (issue #420)', async ({
-        page,
-    }) => {
-        await page.emulateMedia({ forcedColors: 'active' })
-        // No click: the pre-paint script already presses "System preference",
-        // and a click would leave the pointer hovering the button under test.
-        await page.goto('/work/')
-
-        // Forced colors repaints non-system colors to Canvas, so the cues
-        // only survive if they resolve to the system colors themselves.
-        await expect
-            .poll(() =>
-                page.evaluate(() => {
-                    const resolve = (systemColor: string) => {
-                        const probe = document.createElement('div')
-                        probe.style.backgroundColor = systemColor
-                        document.body.append(probe)
-                        const value = getComputedStyle(probe).backgroundColor
-                        probe.remove()
-                        return value
-                    }
-                    const highlight = resolve('Highlight')
-                    const highlightText = resolve('HighlightText')
-                    const links = [
-                        ...document.querySelectorAll(
-                            'a[data-nav-link][aria-current]',
-                        ),
-                    ]
-                    const pressed = document.querySelector(
-                        '[data-theme-value][aria-pressed="true"]',
-                    )
-                    if (!pressed) return null
-                    const pressedStyle = getComputedStyle(pressed)
-                    return {
-                        // Forced colors repaints the ghost fill, so the
-                        // current link gets the same system pair as the
-                        // pressed theme segment (issues #451, #726).
-                        currentLink:
-                            links.length > 0 &&
-                            links.every((a) => {
-                                const style = getComputedStyle(a)
-                                return (
-                                    style.backgroundColor === highlight &&
-                                    style.color === highlightText
-                                )
-                            }),
-                        pressedBackground:
-                            pressedStyle.backgroundColor === highlight,
-                        pressedText: pressedStyle.color === highlightText,
-                        // Only the pressed segment gets a border, so forced
-                        // colors doesn't outline all three (issue #495).
-                        bordered: [
-                            ...document.querySelectorAll('[data-theme-value]'),
-                        ].map(
-                            (btn) =>
-                                parseFloat(
-                                    getComputedStyle(btn).borderTopWidth,
-                                ) > 0,
-                        ),
-                    }
-                }),
-            )
-            .toEqual({
-                currentLink: true,
-                pressedBackground: true,
-                pressedText: true,
-                bordered: [false, true, false],
+    for (const colorScheme of ['light', 'dark'] as const) {
+        test(`active nav link and pressed theme button keep a visible cue in forced-colors mode, ${colorScheme} scheme (issues #420, #744)`, async ({
+            page,
+        }) => {
+            // Reduced motion stops the mobile menu's entrance animation, which
+            // would otherwise move and fade the label mid-screenshot.
+            await page.emulateMedia({
+                forcedColors: 'active',
+                colorScheme,
+                reducedMotion: 'reduce',
             })
-    })
+            // No click: the pre-paint script already presses "System
+            // preference", and a click would leave the pointer hovering the
+            // button under test. A dark scheme adds `.dark` through it.
+            await page.goto('/work/')
+            if (colorScheme === 'dark') {
+                await expect(page.locator('html')).toHaveClass(/dark/)
+            }
+
+            // Forced colors repaints non-system colors, so the cues only
+            // survive if they resolve to the system colors themselves.
+            await expect
+                .poll(() =>
+                    page.evaluate(() => {
+                        const resolve = (systemColor: string) => {
+                            const probe = document.createElement('div')
+                            probe.style.backgroundColor = systemColor
+                            document.body.append(probe)
+                            const value =
+                                getComputedStyle(probe).backgroundColor
+                            probe.remove()
+                            return value
+                        }
+                        const highlight = resolve('Highlight')
+                        const highlightText = resolve('HighlightText')
+                        const links = [
+                            ...document.querySelectorAll('a[data-nav-link]'),
+                        ]
+                        const pressed = document.querySelector(
+                            '[data-theme-value][aria-pressed="true"]',
+                        )
+                        if (!pressed) return null
+                        const pressedStyle = getComputedStyle(pressed)
+                        return {
+                            // A Highlight border on the current link only,
+                            // not a fill + text pair: Chromium paints a Canvas
+                            // backplate behind text, which hid the label on a
+                            // Highlight fill (issue #744).
+                            currentLink:
+                                links.some((a) =>
+                                    a.hasAttribute('aria-current'),
+                                ) &&
+                                links.every((a) => {
+                                    const style = getComputedStyle(a)
+                                    const bordered =
+                                        parseFloat(style.borderTopWidth) > 0 &&
+                                        style.borderTopColor === highlight
+                                    return (
+                                        bordered ===
+                                        a.hasAttribute('aria-current')
+                                    )
+                                }),
+                            pressedBackground:
+                                pressedStyle.backgroundColor === highlight,
+                            pressedText: pressedStyle.color === highlightText,
+                            // Only the pressed segment gets a border, so
+                            // forced colors doesn't outline all three (issue
+                            // #495).
+                            bordered: [
+                                ...document.querySelectorAll(
+                                    '[data-theme-value]',
+                                ),
+                            ].map(
+                                (btn) =>
+                                    parseFloat(
+                                        getComputedStyle(btn).borderTopWidth,
+                                    ) > 0,
+                            ),
+                        }
+                    }),
+                )
+                .toEqual({
+                    currentLink: true,
+                    pressedBackground: true,
+                    pressedText: true,
+                    bordered: [false, true, false],
+                })
+
+            const toggle = page.locator('#nav-toggle')
+            if (await toggle.isVisible()) {
+                await toggle.click()
+                await page.mouse.move(0, 0)
+            }
+            const link = page
+                .locator('a[data-nav-link][aria-current]')
+                .filter({ visible: true })
+            await expect(link).toHaveCount(1)
+            await expect(link).toHaveText('Work')
+            // Computed styles can't show the backplate, so read the label's
+            // rendered pixels: the glyph color must show up in its text box
+            // and differ clearly from the box's dominant (backplate) color.
+            const { textBox, glyph } = await link.evaluate((a) => {
+                const range = document.createRange()
+                range.selectNodeContents(a)
+                const r = range.getBoundingClientRect()
+                const probe = document.createElement('canvas').getContext('2d')
+                if (!probe) throw new Error('no 2d context')
+                probe.fillStyle = getComputedStyle(a).color
+                probe.fillRect(0, 0, 1, 1)
+                return {
+                    textBox: {
+                        x: r.x,
+                        y: r.y,
+                        width: r.width,
+                        height: r.height,
+                    },
+                    glyph: [...probe.getImageData(0, 0, 1, 1).data.slice(0, 3)],
+                }
+            })
+            const png = await page.screenshot({ clip: textBox })
+            const { data, info } = await sharp(png)
+                .removeAlpha()
+                .raw()
+                .toBuffer({ resolveWithObject: true })
+            const pixels: number[][] = []
+            const counts = new Map<string, number>()
+            for (let i = 0; i < data.length; i += info.channels) {
+                const pixel = [data[i]!, data[i + 1]!, data[i + 2]!]
+                pixels.push(pixel)
+                const key = pixel.join()
+                counts.set(key, (counts.get(key) ?? 0) + 1)
+            }
+            const distance = (a: number[], b: number[]) =>
+                a.reduce((sum, v, i) => sum + Math.abs(v - b[i]!), 0)
+            const [dominant] = [...counts.entries()].sort(
+                (a, b) => b[1] - a[1],
+            )[0]!
+            const backplate = dominant.split(',').map(Number)
+            expect(distance(glyph, backplate)).toBeGreaterThan(200)
+            expect(pixels.some((p) => distance(p, glyph) < 30)).toBe(true)
+        })
+    }
 
     test('dark mode persists across client-side navigation', async ({
         page,
