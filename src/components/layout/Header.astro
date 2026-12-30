@@ -15,10 +15,10 @@ const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
     transition:persist
 ></div>
 
-{/* noscript: (scripting: none) swaps the JS-only disclosure for an always-open, in-flow nav below md (issue #421); not sticky then, or its links would pin half the viewport. */}
+{/* noscript: (scripting: none) swaps the JS-only disclosure for an always-open, in-flow nav below md (issue #421); not sticky then, or its links would pin half the viewport. Static in print too: a sticky header prints wherever the viewport top was (issue #745). */}
 <header
     id="site-header"
-    class="pointer-events-none sticky top-0 z-50 before:absolute before:inset-0 before:-z-10 before:backdrop-blur-md before:[mask-image:linear-gradient(to_bottom,black_40%,transparent)] min-[360px]:px-2.5 min-[360px]:pt-2.5 noscript:max-md:relative print:before:hidden"
+    class="pointer-events-none sticky top-0 z-50 before:absolute before:inset-0 before:-z-10 before:backdrop-blur-md before:[mask-image:linear-gradient(to_bottom,black_40%,transparent)] min-[360px]:px-2.5 min-[360px]:pt-2.5 noscript:max-md:relative print:static print:px-0 print:pt-0 print:before:hidden"
     transition:persist
 >
     {/* Floating bar (issue #726), full-bleed below 360px. gap keeps the logo's focus ring off the theme toggle; outer inset + border + padding stay within 24px a side at md so six nav links still fit (issue #538). */}
