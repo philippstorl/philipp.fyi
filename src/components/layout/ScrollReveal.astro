@@ -49,6 +49,14 @@
         return entry?.type === 'reload' || entry?.type === 'back_forward'
     }
 
+    // Chrome strips a text directive (#:~:text=) from location, but the
+    // navigation entry keeps it (#767).
+    function hasTextDirective() {
+        const name = performance.getEntriesByType('navigation')[0]?.name ?? ''
+        const hash = name.indexOf('#')
+        return hash !== -1 && name.slice(hash).includes(':~:')
+    }
+
     function setup() {
         observer?.disconnect()
         observer = null
@@ -59,6 +67,14 @@
         ) {
             return
         }
+        // Chrome scrolls to a text directive's match after this runs, and the
+        // match isn't exposed, so its landing spot can't be measured.
+        if (
+            softNavigationType === null &&
+            !scrollIsRestored() &&
+            hasTextDirective()
+        )
+            return
 
         // The router (and a hard load) may scroll to the fragment only after
         // this runs, so measure from where its target will land.
