@@ -1,16 +1,27 @@
+import fs from 'fs'
 import path from 'path'
 import { parseAllHeaders } from '@netlify/headers-parser'
 
-const netlifyConfigPath = path.resolve(
-    import.meta.dirname,
-    '..',
-    'netlify.toml',
-)
+const root = path.resolve(import.meta.dirname, '..')
+const netlifyConfigPath = path.join(root, 'netlify.toml')
+// Netlify merges a published _headers file with netlify.toml's rules. These
+// checks only read netlify.toml, so a _headers file isn't allowed at all.
+export const headersFilePaths = [
+    path.join(root, 'public', '_headers'),
+    path.join(root, 'dist', '_headers'),
+]
 
 // Netlify's own parser, since TOML scopes keys by table, not indentation: a
 // stray [[headers]] line re-scopes every key below it.
 /** @returns {Promise<import('@netlify/headers-parser').Header[]>} */
 export async function loadHeaderRules() {
+    for (const file of headersFilePaths) {
+        if (fs.existsSync(file)) {
+            throw new Error(
+                `${path.relative(root, file)} exists: Netlify would apply its rules alongside netlify.toml's, unchecked. Move them into netlify.toml's [[headers]] and delete the file.`,
+            )
+        }
+    }
     const { headers, errors } = await parseAllHeaders({
         headersFiles: [],
         netlifyConfigPath,

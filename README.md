@@ -50,8 +50,8 @@ npm run dev:astro  # http://localhost:4321
 | `npm run check:font-preloads`         | Check every font preload in `dist/` matches an upright Latin `@font-face` URL, and every page preloads Geist's                                                |
 | `npm run check:inline-module-scripts` | Fail if any `<script type="module">` in `dist/` has no `src`                                                                                                  |
 | `npm run check:page-coverage`         | Fail if `contrast-pages.mjs` and `dist/` differ, a `<p>` nests a block or the sitemap lists a noindex page or misses an indexable one; then runs `check:dist` |
-| `npm run check:dist`                  | Fail on an em dash in `dist/` copy, a case-study OG card without its cover panel, a class with no built CSS rule, or a same-origin URL with no built file     |
-| `npm run check:csp`                   | Fail if `dist/` has code or a script/stylesheet/font/image/frame/form URL the meta or `netlify.toml` CSP blocks, or `script-src` allows `data:` or a wildcard |
+| `npm run check:dist`                  | Fail on a `dist/` em dash, an OG card missing its cover panel, a class with no CSS rule, a dead same-origin URL or a `data-reveal` block with a transition    |
+| `npm run check:csp`                   | Fail if `dist/` has code, a handler or a URL (markup or CSS) either CSP blocks, `script-src` allows `data:` or a wildcard, or a `_headers` file exists        |
 | `npm run check:learnings`             | Check the SessionStart hook's LEARNINGS.md digest, then `check:hooks`                                                                                         |
 | `npm run check:hooks`                 | Run the Stop hook's doc-sync nudge in a temp repo and check its output                                                                                        |
 | `npm run test:hooks`                  | Unit-test the PreToolUse hook that checks PR descriptions                                                                                                     |
