@@ -1,6 +1,9 @@
 ---
 import ImageLightbox from './ImageLightbox.astro';
 import CategoryBadge from '@/components/ui/CategoryBadge.astro';
+import BackLink from '@/components/ui/BackLink.astro';
+import TagList from '@/components/ui/TagList.astro';
+import { PAGE_H1_CLASSES } from '@/utils/shared-classes';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import type { WorkCategory } from '@/utils/category-colors';
 import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
@@ -37,17 +40,10 @@ const creativeWorkSchema = buildCreativeWorkSchema({
 {/* This container's width is re-hardcoded as pixel constants in content-image-sizing.ts — keep both in sync if this class changes. */}
 <div class="mx-auto max-w-3xl px-6 py-24">
     <JsonLd data={creativeWorkSchema} />
-    <a
-        href="/work/"
-        class="mb-12 inline-flex items-center gap-1.5 text-sm text-accent"
-    >
-        <span aria-hidden="true">←</span> All work
-    </a>
+    <BackLink href="/work/" class="mb-12">All work</BackLink>
 
     <header class="mt-10 mb-12 flex flex-col">
-        <h1
-            class="mb-6 font-display text-3xl leading-tight font-bold tracking-tight break-words text-foreground min-[23.4375rem]:text-4xl md:text-5xl"
-        >
+        <h1 class={PAGE_H1_CLASSES}>
             {title}
         </h1>
         {/* After the h1 in the DOM so it's read after the title (#759); order-first keeps it on top. */}
@@ -63,13 +59,12 @@ const creativeWorkSchema = buildCreativeWorkSchema({
             Role: <span class="text-foreground">{role}</span>
         </p>
 
-        <ul class="flex flex-wrap gap-2" aria-label="Technologies and topics">
-            {tags.map((tag) => <li
-                class="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted"
-            >
-                {tag}
-            </li>)}
-        </ul>
+        <TagList
+            tags={tags}
+            size="md"
+            class="gap-2"
+            aria-label="Technologies and topics"
+        />
     </header>
 
     <hr class="mb-12 border-border" />
@@ -81,11 +76,6 @@ const creativeWorkSchema = buildCreativeWorkSchema({
     <ImageLightbox />
 
     <div class="mt-20 border-t border-border pt-10">
-        <a
-            href="/work/"
-            class="inline-flex items-center gap-1.5 text-sm text-accent"
-        >
-            <span aria-hidden="true">←</span> Back to all work
-        </a>
+        <BackLink href="/work/">Back to all work</BackLink>
     </div>
 </div>

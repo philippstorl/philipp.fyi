@@ -4,7 +4,7 @@ paths:
     - "src/components/{home,about,ui,work}/*.astro"
     - "src/components/layout/{Footer,Main}.astro"
     - "src/data/{about,hero,stack,recommendations,social}.ts"
-    - "src/utils/{a11y,prose,work-grid,url,slug}.ts"
+    - "src/utils/{a11y,prose,shared-classes,work-grid,url,slug}.ts"
 ---
 
 # Pages and shared components
@@ -16,6 +16,7 @@ paths:
 - `InterlinkRow.astro`: the three cards linking About, Work, Principles and Recommendations to each other. A fifth page means a new entry on all four, and a wider grid. `/contact/` and `/privacy/` are left out on purpose.
 - `WorkGrid.astro`: the case-study grid, on the homepage and `/work/`.
 - `InitialsAvatar.astro`: the no-photo avatar. `CategoryBadge.astro`: the category pill.
+- `TagList.astro`: tag pills in two sizes. `BackLink.astro`: the `←` link at the top and bottom of an article. `PAGE_H1_CLASSES` and `OUTLINE_BUTTON_CLASSES` (`src/utils/shared-classes.ts`): the page `<h1>` and the outline pill button.
 - `ExternalLink.astro`: every text link that opens a new tab. It sets `target` and `rel` and adds the "(opens in a new tab)" text. Icon-only links append `NEW_TAB_SUFFIX` to their `aria-label`.
 - `PROSE_CONTENT_CLASSES` (`src/utils/prose.ts`): long-form article wrapper. `/recommendations/` uses only `PROSE_BLOCKQUOTE_CLASSES` on purpose. Its hover underline must stay `prose-a:hover:`; reversed, hovering the article strips every underline (#339).
 - `toAbsoluteUrl()`, `stripContentExtension()` and `getPublishedEntries()`: absolute URLs, entry slugs, and published entries. Don't inline them.

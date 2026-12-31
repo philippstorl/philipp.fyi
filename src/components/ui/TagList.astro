@@ -1,0 +1,27 @@
+---
+interface Props {
+    tags: readonly string[];
+    /** `md` in article headers, `sm` elsewhere. */
+    size?: 'sm' | 'md';
+    class?: string;
+    'aria-label'?: string;
+}
+
+const {
+    tags,
+    size = 'sm',
+    class: className,
+    'aria-label': ariaLabel,
+} = Astro.props;
+---
+
+<ul class:list={['flex flex-wrap', className]} aria-label={ariaLabel}>
+    {tags.map((tag) => <li
+        class:list={[
+            'rounded-full border border-border font-mono text-xs text-muted',
+            size === 'md' ? 'px-3 py-1' : 'px-2.5 py-0.5',
+        ]}
+    >
+        {tag}
+    </li>)}
+</ul>

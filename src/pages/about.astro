@@ -5,6 +5,7 @@ import Main from '@/components/layout/Main.astro';
 import CareerTimeline from '@/components/about/CareerTimeline.astro';
 import InterlinkRow from '@/components/ui/InterlinkRow.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
+import TagList from '@/components/ui/TagList.astro';
 import portrait from '@/assets/philipp-storl.jpg';
 import { about } from '@/data/about';
 import { CURRENT_EMPLOYER, JOB_TITLE } from '@/data/employer';
@@ -60,13 +61,9 @@ import { staticPageMeta } from '@/data/static-pages';
             >
                 How this site is built
             </h2>
-            <ul data-reveal class="flex flex-wrap gap-2">
-                {stack.map((name) => <li
-                    class="rounded-full border border-border px-2.5 py-0.5 font-mono text-xs text-muted"
-                >
-                    {name}
-                </li>)}
-            </ul>
+            <div data-reveal>
+                <TagList tags={stack} class="gap-2" />
+            </div>
 
             <CareerTimeline />
 

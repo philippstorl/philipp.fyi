@@ -7,6 +7,7 @@ import ExternalLink from '@/components/ui/ExternalLink.astro';
 import ContactForm from '@/components/ui/ContactForm';
 import { JOB_TITLE } from '@/data/employer';
 import { hero, type HeroLink } from '@/data/hero';
+import { OUTLINE_BUTTON_CLASSES } from '@/utils/shared-classes';
 import { staticPageMeta } from '@/data/static-pages';
 
 // Keyed by icon so TS forces an update if hero.links gains a third entry.
@@ -49,7 +50,7 @@ const contactLinkLabels: Record<HeroLink['icon'], string> = {
             <div class="mt-10 flex flex-wrap items-center gap-3">
                 {hero.links.map((link) => <ExternalLink
                     href={link.href}
-                    class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong px-5 py-2.5 text-sm font-medium text-foreground transition-colors duration-150 hover:border-accent hover:text-accent"
+                    class={OUTLINE_BUTTON_CLASSES}
                     ><SocialIcon icon={link.icon} size={15} />
                     {contactLinkLabels[link.icon]}</ExternalLink
                 >)}
