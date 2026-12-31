@@ -1,6 +1,6 @@
 ---
 import {
-    getCategoryBadgeClass,
+    CATEGORY_BADGE_CLASSES,
     type WorkCategory,
 } from '@/utils/category-colors';
 
@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { category } = Astro.props;
-const categoryStyle = getCategoryBadgeClass(category);
+const categoryStyle = CATEGORY_BADGE_CLASSES[category];
 ---
 
 <span

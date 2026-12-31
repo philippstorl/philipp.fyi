@@ -1,34 +1,15 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-
-// Type-only export (allowed under eslint-plugin-astro's no-exports-from-components
-// rule) so ResponsiveFigure.astro shares this exact union instead of a hand-copy.
-export type ResponsiveImageSizing =
-    | {
-          /** Fixed-width image, default 1x/2x/3x — narrow it for a small source (see .claude/rules/images.md). */
-          densities?: (number | `${number}x`)[];
-          sizes?: never;
-          widths?: never;
-      }
-    | {
-          densities?: never;
-          /** Image whose width changes across breakpoints — see .claude/rules/images.md. */
-          sizes: string;
-          /** Explicit srcset widths — Astro's `layout="constrained"` default only covers 1x/2x of `width`, under-resolving a custom `sizes` string's larger tiers. */
-          widths: number[];
-          /** `full-width` fills its current container at every breakpoint; `constrained` never grows past `width` — see .claude/rules/images.md. */
-          layout: 'full-width' | 'constrained';
-      };
+import type { FigureSizing } from '@/utils/content-image-sizing';
 
 type Props = {
     src: ImageMetadata;
     alt: string;
-    width: number;
     class?: string;
     /** Full-resolution URL for a consumer (e.g. a lightbox) — forwarded as-is, unused here. */
     'data-lightbox-src'?: string;
-} & ResponsiveImageSizing;
+} & FigureSizing;
 
 const {
     src,
@@ -36,33 +17,28 @@ const {
     width,
     class: className,
     'data-lightbox-src': lightboxSrc,
-    ...sizing
+    sizes,
+    widths,
+    layout,
 } = Astro.props;
 
-// MDX bodies aren't type-checked; NaN/-Infinity come from an empty tier list.
+// MDX bodies aren't type-checked, so a missing or partial spread fails here (#540).
+if (!sizes || !widths?.length || !layout) {
+    throw new Error(
+        `ResponsiveImage "${alt}" needs a sizing spread from content-image-sizing.ts`,
+    );
+}
+// NaN/-Infinity come from an empty tier list.
 if (!Number.isFinite(width) || width <= 0) {
     throw new Error(
         `ResponsiveImage "${alt}" needs a positive width, got ${width}`,
     );
 }
-if (sizing.sizes && (!sizing.widths?.length || !sizing.layout)) {
-    throw new Error(
-        `ResponsiveImage "${alt}" sets sizes without widths and layout`,
-    );
-}
-
-// `sizing` is either mode of ResponsiveImageSizing -- the sizes-branch (including
-// its caller-chosen `layout`) passes straight through; only densities gets a default.
-const responsiveProps = sizing.sizes
-    ? sizing
-    : { densities: sizing.densities ?? [1, 2, 3] };
 
 // full-width's `width` only sets the srcset aspect ratio (CSS fills the box); past the
 // source, Astro's clamp swaps in src.width, so match it rather than add an unused encode.
 const intrinsicWidth =
-    sizing.sizes && sizing.layout === 'full-width'
-        ? Math.min(width, src.width)
-        : width;
+    layout === 'full-width' ? Math.min(width, src.width) : width;
 ---
 
 <Image
@@ -71,5 +47,7 @@ const intrinsicWidth =
     width={intrinsicWidth}
     class={className}
     data-lightbox-src={lightboxSrc}
-    {...responsiveProps}
+    sizes={sizes}
+    widths={widths}
+    layout={layout}
 />

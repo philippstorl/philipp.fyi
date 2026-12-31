@@ -10,10 +10,6 @@ export const CATEGORY_BADGE_CLASSES: Record<WorkCategory, string> = {
         'border-yellow-800/30 text-yellow-800 dark:border-amber-400/30 dark:text-amber-400',
 };
 
-export function getCategoryBadgeClass(category: WorkCategory): string {
-    return CATEGORY_BADGE_CLASSES[category];
-}
-
 // Light-mode hex equivalents for og-image.ts (Satori, no dark mode).
 export const CATEGORY_HEX_COLORS: Record<
     WorkCategory,

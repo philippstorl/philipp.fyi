@@ -21,7 +21,7 @@ The measurements and rejected designs behind this file are in `git show 7352c33c
 - Don't add a `width` prop; the spread sets it.
 - Grids start at `grid-cols-1` and add columns at breakpoints (`sm:grid-cols-2`). **The Tailwind classes and the tier constant must describe the same grid.** Nothing checks this, so change them together (#274).
 - Give a tall phone screenshot its own narrow figure, not a grid column beside a wide one (#516).
-- `ResponsiveImage.astro` is the image without figure or caption. `densities` is only for a truly fixed pixel size and excludes `sizes`/`widths`.
+- `ResponsiveImage.astro` is the image without figure or caption. It takes the same sizing spread and fails the build without one. For a truly fixed pixel size, use Astro's `<Image>` with `densities`, like the portrait in `about.astro`.
 
 ## `content-image-sizing.ts`
 

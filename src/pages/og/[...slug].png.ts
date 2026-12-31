@@ -3,22 +3,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { load as parseYaml } from 'js-yaml';
 import { STATIC_PAGES } from '@/data/static-pages';
-import { generateOgImage } from '@/utils/og-image';
+import { generateOgImage, type OgCard } from '@/utils/og-image';
 import { getPublishedEntries } from '@/utils/collections';
 import { getPublishedBlogPosts } from '@/utils/blog-posts';
 import { stripContentExtension } from '@/utils/slug';
 import { formatBlogDate } from '@/utils/date';
-import type { WorkCategory } from '@/utils/category-colors';
-
-interface OgImageProps {
-    title: string;
-    label?: string;
-    coverImagePath?: string;
-    category?: WorkCategory;
-    // Case studies only: rendered as `company · year` beside the badge.
-    company?: string;
-    year?: string;
-}
 
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---/;
 
@@ -68,7 +57,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     return [
         ...Object.entries(STATIC_PAGES).map(([slug, { title, ogLabel }]) => ({
             params: { slug },
-            props: { title, label: ogLabel } satisfies OgImageProps,
+            props: { title, label: ogLabel } satisfies OgCard,
         })),
         ...workEntries.map((entry) => {
             const coverImagePath =
@@ -87,10 +76,10 @@ export const getStaticPaths: GetStaticPaths = async () => {
                 props: {
                     title: entry.data.title,
                     category: entry.data.category,
-                    company: entry.data.company,
-                    year: entry.data.year,
+                    // Same `company · year` meta row as WorkCard.astro.
+                    meta: `${entry.data.company} · ${entry.data.year}`,
                     coverImagePath,
-                } satisfies OgImageProps,
+                } satisfies OgCard,
             };
         }),
         // Blog has no category field, so it uses the plain-text `label`
@@ -100,14 +89,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
             props: {
                 title: entry.data.title,
                 label: formatBlogDate(entry.data.date),
-            } satisfies OgImageProps,
+            } satisfies OgCard,
         })),
     ];
 };
 
-export const GET: APIRoute<OgImageProps> = async ({ props }) => {
-    const { title, label, coverImagePath, category, company, year } = props;
-    // Same `company · year` meta row as WorkCard.astro.
-    const meta = company && year ? `${company} · ${year}` : undefined;
-    return generateOgImage(title, label, coverImagePath, category, meta);
-};
+export const GET: APIRoute<OgCard> = ({ props }) => generateOgImage(props);
