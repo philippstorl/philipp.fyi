@@ -39,6 +39,16 @@ This repo creates branches from GitHub issues (the "create a branch" button, or 
 
     The first line is what actually does the linking — GitHub only recognizes a closing keyword (`Resolves`, `Fixes`, `Closes`, etc.) when it's directly followed by `#<N>` **on the same line**; a `Resolves` header with the reference on a separate bulleted line underneath does not register (confirmed via `gh pr view <N> --json closingIssuesReferences` — several PRs in that older shape came back with an empty list despite matching this repo's prior precedent). The `- #<N>` bullet repeats the reference in this repo's established visual shape and is otherwise inert to GitHub's parser — keep it, but it isn't what creates the link.
 
+    A PR that resolves several issues stacks the closing lines, then lists every bullet after the last one (the hook accepts the bullets in any order, and also one `Resolves`/bullet block per issue):
+
+    ```markdown
+    Resolves #<N>
+    Resolves #<M>
+
+    - #<N>
+    - #<M>
+    ```
+
     GitHub auto-closes the linked issue when the PR merges. If the PR only partially addresses the issue, reference it without the auto-close keyword instead (e.g. `Relates to #<N>`), so merging doesn't close something still open.
 
     After opening (or editing) the PR, verify the link actually registered — `gh pr view <N> --json closingIssuesReferences -q '.closingIssuesReferences[].number'` should print the issue number. If it's empty, edit the body (`gh pr edit <N> --body ...`) and re-check.
@@ -47,7 +57,7 @@ This repo creates branches from GitHub issues (the "create a branch" button, or 
 
 ## PR description
 
-Use this structure (matches existing merged PRs in this repo). A `PreToolUse` hook (`scripts/check-pr-body.js`) blocks `gh pr create`/`gh pr edit` when the `- #<N>` bullet or either heading is missing. When delegating PR work, point the agent at this file rather than restating the template:
+Use this structure (matches existing merged PRs in this repo). A `PreToolUse` hook (`scripts/check-pr-body.js`) blocks `gh pr create`/`gh pr edit` when a `- #<N>` bullet or either heading is missing, and `gh pr create --fill`/`--template` without a body. When delegating PR work, point the agent at this file rather than restating the template:
 
 ```markdown
 Resolves #<N> <!-- omit this block entirely if there's no linked issue -->
