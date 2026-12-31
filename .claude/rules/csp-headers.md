@@ -4,7 +4,7 @@ paths:
     - "astro.config.mjs"
     - "src/layouts/BaseLayout.astro"
     - "src/components/ui/ThemeToggle.astro"
-    - "scripts/{check-csp,netlify-headers,check-inline-module-scripts}.mjs"
+    - "scripts/{check-csp,netlify-headers,check-inline-module-scripts,dist-html}.mjs"
     - "tests/functions/netlify-headers.spec.ts"
 ---
 

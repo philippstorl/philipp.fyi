@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { dist, listDistFiles } from './dist-files.mjs';
+import { attrsSource, listHtmlFiles, routeOf } from './dist-html.mjs';
 import { builtHtmlPath, isNoindexHtml } from '../src/utils/sitemap.ts';
 import { pages } from './contrast-pages.mjs';
 
@@ -16,26 +17,20 @@ import { pages } from './contrast-pages.mjs';
 // /404, /privacy/ and (while empty) /blog/ are noindex but still scanned.
 const excludedPaths = new Set();
 
-// dist/work/foo/index.html -> /work/foo/; flat dist/404.html -> /404.
-function toRoutePath(file) {
-    const rel = path.relative(dist, file).split(path.sep).join('/');
-    if (rel === 'index.html') return '/';
-    if (rel.endsWith('/index.html'))
-        return `/${rel.slice(0, -'index.html'.length)}`;
-    return `/${rel.slice(0, -'.html'.length)}`;
-}
-
 const files = await listDistFiles();
 
-const htmlFiles = files.filter((f) => f.endsWith('.html'));
-const builtPaths = new Set(htmlFiles.map(toRoutePath));
+const htmlFiles = listHtmlFiles(files);
+const builtPaths = new Set(htmlFiles.map(routeOf));
 
 // Start tags that implicitly close an open <p> (HTML spec, "in body" mode).
 const pClosers =
     'address|article|aside|blockquote|center|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|h[1-6]|header|hgroup|hr|li|listing|main|menu|nav|ol|p|plaintext|pre|search|section|summary|table|ul|xmp';
-const attrsSource = String.raw`(?:[^>"']|"[^"]*"|'[^']*')*`;
 const blockInParagraph = new RegExp(
     `(<p(?=[\\s/>])${attrsSource}>)(?:(?!</p\\s*>)[\\s\\S])*?<(${pClosers})(?=[\\s/>])`,
+    'gi',
+);
+const skippedElements = new RegExp(
+    String.raw`<!--[\s\S]*?-->|<(script|style|template|textarea|svg)(?=[\s/>])${attrsSource}(?<!/)>[\s\S]*?</\1\s*>`,
     'gi',
 );
 const htmlByFile = new Map(
@@ -51,14 +46,11 @@ for (const file of htmlFiles) {
     let previous;
     do {
         previous = html;
-        html = html.replace(
-            /<!--[\s\S]*?-->|<(script|style|template|textarea|svg)(?=[\s/>])(?:[^>"']|"[^"]*"|'[^']*')*(?<!\/)>[\s\S]*?<\/\1\s*>/gi,
-            '',
-        );
+        html = html.replace(skippedElements, '');
     } while (html !== previous);
     for (const [, openTag, tag] of html.matchAll(blockInParagraph)) {
         nestingProblems.push(
-            `${toRoutePath(file)}: <${tag.toLowerCase()}> inside ${openTag}`,
+            `${routeOf(file)}: <${tag.toLowerCase()}> inside ${openTag}`,
         );
     }
 }
@@ -96,7 +88,7 @@ for (const file of sitemapFiles) {
 // Flat /404 and /500 are status pages, never sitemap entries.
 if (sitemapFiles.length > 0) {
     for (const file of htmlFiles) {
-        const route = toRoutePath(file);
+        const route = routeOf(file);
         if (route === '/404' || route === '/500' || sitemapPaths.has(route))
             continue;
         if (!isNoindexHtml(htmlByFile.get(file))) {
@@ -114,13 +106,6 @@ const duplicates = pages
 const mismatchedGoto = pages.filter(
     (p) => p.reportedPath !== '/404' && p.gotoPath !== p.reportedPath,
 );
-
-if (builtPaths.size === 0) {
-    console.error(
-        'No HTML pages found in dist/. Is the build output complete?',
-    );
-    process.exit(1);
-}
 
 const missing = [...builtPaths].filter(
     (p) => !listedPaths.has(p) && !excludedPaths.has(p),

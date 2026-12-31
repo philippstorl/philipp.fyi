@@ -3,6 +3,15 @@ import path from 'path';
 import { load } from 'js-yaml';
 import sharp from 'sharp';
 import { dist, listDistFiles } from './dist-files.mjs';
+import {
+    attrsSource,
+    decodeEntities,
+    listHtmlFiles,
+    parseAttrs as rawParseAttrs,
+    readSiteUrl,
+    routeOf,
+    srcsetUrls,
+} from './dist-html.mjs';
 import { recommendations } from '../src/data/recommendations.ts';
 
 // Built-output checks that no other gate sees: an em dash in site copy, a
@@ -16,42 +25,18 @@ const files = await listDistFiles();
 
 const EM_DASH = String.fromCodePoint(0x2014);
 
-function decodeEntities(text) {
-    const named = {
-        amp: '&',
-        lt: '<',
-        gt: '>',
-        quot: '"',
-        apos: "'",
-        mdash: EM_DASH,
-    };
-    return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
-        if (/^#x/i.test(e))
-            return String.fromCodePoint(parseInt(e.slice(2), 16));
-        if (e[0] === '#') return String.fromCodePoint(parseInt(e.slice(1), 10));
-        return named[e.toLowerCase()] ?? m;
-    });
-}
-
-// Quote-aware, so a > inside an attribute value doesn't end the tag.
-const attrsSource = String.raw`((?:[^>"']|"[^"]*"|'[^']*')*)`;
 const nodePattern = new RegExp(
-    `<([a-zA-Z][\\w:-]*)${attrsSource}>|<[^>]*>|[^<]+`,
+    `<([a-zA-Z][\\w:-]*)(${attrsSource})>|<[^>]*>|[^<]+`,
     'g',
 );
-const attrPattern =
-    /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
 
-function parseAttrs(attrSource) {
-    const attrs = new Map();
-    for (const [, name, ...values] of (attrSource ?? '').matchAll(
-        attrPattern,
-    )) {
-        const value = values.find((v) => v != null) ?? '';
-        attrs.set(name.toLowerCase(), decodeEntities(value));
-    }
-    return attrs;
-}
+const parseAttrs = (source) =>
+    new Map(
+        [...rawParseAttrs(source ?? '')].map(([k, v]) => [
+            k,
+            decodeEntities(v),
+        ]),
+    );
 
 // Start tags (with decoded attributes) and decoded text nodes, outside
 // comments and <script>/<style> content.
@@ -64,7 +49,10 @@ function parse(html) {
     let markup = '';
     let last = 0;
     for (const match of html.matchAll(
-        /<!--[\s\S]*?-->|<(script|style)(?=[\s/>])((?:[^>"']|"[^"]*"|'[^']*')*)>[\s\S]*?<\/\1\s*>/gi,
+        new RegExp(
+            String.raw`<!--[\s\S]*?-->|<(script|style)(?=[\s/>])(${attrsSource})>[\s\S]*?</\1\s*>`,
+            'gi',
+        ),
     )) {
         markup += html.slice(last, match.index);
         if (match[1]?.toLowerCase() === 'script')
@@ -85,13 +73,7 @@ function parse(html) {
     return { tags, texts };
 }
 
-const htmlFiles = files.filter((f) => f.endsWith('.html'));
-if (htmlFiles.length === 0) {
-    console.error(
-        'No HTML pages found in dist/. Is the build output complete?',
-    );
-    process.exit(1);
-}
+const htmlFiles = listHtmlFiles(files);
 const pages = await Promise.all(
     htmlFiles.map(async (file) => {
         const html = await fs.readFile(file, 'utf8');
@@ -254,32 +236,17 @@ for (const [token, seen] of unmatched) {
         `${token} (${seen.size} page${seen.size === 1 ? '' : 's'}, e.g. ${[...seen][0]})`,
     );
 }
+// Nothing to check means the parser broke, which would otherwise pass.
+if (classTokens.size === 0) problems.classes.push('no classes found in dist/');
 
 // Same-origin URLs in markup must resolve to a file in dist/, and page routes
 // need their trailing slash. check:trailing-slashes is the faster source check.
-const astroConfig = await fs.readFile(
-    path.join(root, 'astro.config.mjs'),
-    'utf8',
-);
-const siteMatch = astroConfig.match(/^\s*site:\s*['"]([^'"]+)['"]/m);
-if (!siteMatch) {
-    console.error('No site: URL found in astro.config.mjs.');
-    process.exit(1);
-}
-const siteHost = new URL(siteMatch[1]).hostname;
-const siteOrigin = new URL(siteMatch[1]).origin;
+const { hostname: siteHost, origin: siteOrigin } = await readSiteUrl();
 const distFiles = new Set(
     files.map((f) => path.relative(dist, f).split(path.sep).join('/')),
 );
 // Astro keeps these two flat whatever trailingSlash says.
 const flatPages = new Set(['/404', '/500']);
-function pageUrlOf(name) {
-    const rel = name.split(path.sep).join('/');
-    if (rel === 'index.html') return '/';
-    if (rel.endsWith('/index.html'))
-        return `/${rel.slice(0, -'index.html'.length)}`;
-    return `/${rel.slice(0, -'.html'.length)}`;
-}
 let urlCount = 0;
 function urlProblem(raw, base) {
     let url;
@@ -306,23 +273,9 @@ function urlProblem(raw, base) {
     else file = pathname.slice(1);
     return distFiles.has(file) ? null : `${raw}: no dist/${file}`;
 }
-// HTML's srcset parsing (as in check-csp.mjs): data: URLs keep their commas.
-function srcsetUrls(srcset) {
-    const urls = [];
-    let rest = srcset;
-    while (true) {
-        rest = rest.replace(/^[\s,]+/, '');
-        if (!rest) return urls;
-        const [token] = rest.match(/^\S+/);
-        rest = rest.slice(token.length);
-        const url = token.replace(/,+$/, '');
-        if (url) urls.push(url);
-        if (url === token) rest = rest.replace(/^[^,]*/, '');
-    }
-}
 const metaUrlKeys = new Set(['og:image', 'og:url', 'twitter:image']);
 for (const page of pages) {
-    const base = new URL(pageUrlOf(page.name), siteOrigin);
+    const base = new URL(routeOf(path.join(dist, page.name)), siteOrigin);
     for (const tag of page.tags) {
         const raws = [];
         const { name, attrs } = tag;
@@ -352,6 +305,8 @@ for (const page of pages) {
     }
 }
 
+if (urlCount === 0) problems.urls.add('no same-origin URLs found in dist/');
+
 // data-reveal blocks (.claude/rules/motion.md): a transition-*
 // utility outranks the reveal's @layer base transition, so the block pops in
 // instead of fading, and the reveal's transform re-anchors a fixed descendant.
@@ -367,7 +322,7 @@ for (const page of pages) {
     const open = [];
     for (const [tag, , endName, startName, attrSource] of page.html.matchAll(
         new RegExp(
-            `<!--[\\s\\S]*?-->|<(script|style)(?=[\\s/>])(?:[^>"']|"[^"]*"|'[^']*')*>[\\s\\S]*?</\\1\\s*>|</([a-zA-Z][\\w:-]*)\\s*>|<([a-zA-Z][\\w:-]*)${attrsSource}>`,
+            `<!--[\\s\\S]*?-->|<(script|style)(?=[\\s/>])${attrsSource}>[\\s\\S]*?</\\1\\s*>|</([a-zA-Z][\\w:-]*)\\s*>|<([a-zA-Z][\\w:-]*)(${attrsSource})>`,
             'gi',
         ),
     )) {

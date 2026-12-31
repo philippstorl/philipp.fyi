@@ -2,11 +2,18 @@ import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 import { dist, listDistFiles } from './dist-files.mjs';
+import {
+    attrsSource,
+    decodeEntities,
+    listHtmlFiles,
+    parseAttrs,
+    readSiteUrl,
+    srcsetUrls,
+} from './dist-html.mjs';
 import { loadHeaderRules, rulesSetting } from './netlify-headers.mjs';
 
 // The meta CSP only exists in built output and netlify.toml's header CSP only
 // in production, so dev-server tests see neither. Runs against dist/.
-const root = path.resolve(import.meta.dirname, '..');
 
 // Exactly one rule may set it, across the whole file, and it has to cover pages.
 const cspRules = rulesSetting(
@@ -33,56 +40,20 @@ const headerPolicy = Object.entries(cspRule.values).find(
     ([name]) => name.toLowerCase() === 'content-security-policy',
 )[1];
 
-const astroConfig = await fs.readFile(
-    path.join(root, 'astro.config.mjs'),
-    'utf8',
-);
-const siteMatch = astroConfig.match(/^\s*site:\s*['"]([^'"]+)['"]/m);
-if (!siteMatch) {
-    console.error('No site: URL found in astro.config.mjs.');
-    process.exit(1);
-}
-const siteOrigin = new URL(siteMatch[1]).origin;
+const siteOrigin = (await readSiteUrl()).origin;
 
 const files = await listDistFiles();
 
-const htmlFiles = files.filter((f) => f.endsWith('.html'));
-if (htmlFiles.length === 0) {
-    console.error(
-        'No HTML files found in dist/. Is the build output complete?',
-    );
-    process.exit(1);
-}
+const htmlFiles = listHtmlFiles(files);
 
-// Quote-aware, so a `>` inside an attribute value doesn't end the tag early.
-const attrsSource = String.raw`((?:[^>"']|"[^"]*"|'[^']*')*)`;
-const metaPattern = new RegExp(`<meta(?=[\\s/>])${attrsSource}>`, 'gi');
+const metaPattern = new RegExp(`<meta(?=[\\s/>])(${attrsSource})>`, 'gi');
 // Comments and raw-text elements in document order, so neither is mistaken
 // for the other.
 const tokenPattern = new RegExp(
-    `<!--[\\s\\S]*?-->|<(script|style)(?=[\\s/>])${attrsSource}>([\\s\\S]*?)</\\1\\s*>`,
+    `<!--[\\s\\S]*?-->|<(script|style)(?=[\\s/>])(${attrsSource})>([\\s\\S]*?)</\\1\\s*>`,
     'gi',
 );
-const tagPattern = new RegExp(`<[a-zA-Z][\\w:-]*${attrsSource}>`, 'g');
-const attrPattern =
-    /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-
-function parseAttrs(source) {
-    const attrs = new Map();
-    for (const [, name, ...values] of source.matchAll(attrPattern)) {
-        const key = name.toLowerCase();
-        if (!attrs.has(key))
-            attrs.set(key, values.find((v) => v != null) ?? '');
-    }
-    return attrs;
-}
-
-function decodeEntities(value) {
-    return value
-        .replace(/&#39;|&apos;/g, "'")
-        .replace(/&quot;/g, '"')
-        .replace(/&amp;/g, '&');
-}
+const tagPattern = new RegExp(`<[a-zA-Z][\\w:-]*(${attrsSource})>`, 'g');
 
 function sourceList(policy, directive) {
     const entry = policy
@@ -193,22 +164,6 @@ function allowsUrl(sources, url) {
             ? url.pathname.startsWith(pathPrefix)
             : url.pathname === pathPrefix;
     });
-}
-
-// HTML's srcset parsing: a URL is a whitespace-free run (data: URLs keep
-// their commas), and a trailing comma ends the candidate.
-function srcsetUrls(srcset) {
-    const urls = [];
-    let rest = srcset;
-    while (true) {
-        rest = rest.replace(/^[\s,]+/, '');
-        if (!rest) return urls;
-        const [token] = rest.match(/^\S+/);
-        rest = rest.slice(token.length);
-        const url = token.replace(/,+$/, '');
-        if (url) urls.push(url);
-        if (url === token) rest = rest.replace(/^[^,]*/, '');
-    }
 }
 
 // Per the HTML spec, any other type is a data block (e.g. JSON-LD) that never
@@ -547,6 +502,8 @@ for (const file of htmlFiles) {
         name ? `<${name}${attrSource}></${name}>` : '',
     );
     const tags = [...markup.matchAll(tagPattern)];
+    // The checks below pass on an empty list, so a broken pattern must not.
+    if (tags.length === 0) problems.push(`${page}: no HTML tags found`);
     const styled = tags.filter(([, attrSource]) =>
         parseAttrs(attrSource).has('style'),
     );
