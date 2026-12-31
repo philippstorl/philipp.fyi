@@ -1,9 +1,8 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { getImage, imageConfig } from 'astro:assets';
-import ResponsiveImage, {
-    type ResponsiveImageSizing,
-} from './ResponsiveImage.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+import type { FigureSizing } from '@/utils/content-image-sizing';
 
 // Caps the lightbox's own re-encode instead of shipping a source at full native
 // resolution — 2560 matches Astro's largest built-in responsive-image breakpoint.
@@ -13,11 +12,10 @@ type Props = {
     src: ImageMetadata;
     alt: string;
     caption: string;
-    width: number;
     class?: string;
     captionClass?: string;
     imgClass?: string;
-} & ResponsiveImageSizing;
+} & FigureSizing;
 
 const {
     src,
@@ -33,12 +31,6 @@ const {
 // MDX bodies aren't type-checked, so enforce the required props at build time.
 if (typeof caption !== 'string' || !caption.trim()) {
     throw new Error(`ResponsiveFigure "${alt}" needs a caption`);
-}
-// Every helper's spread sets `sizes`; a bare `width` would fall back to 1x/2x/3x.
-if (typeof sizing.sizes !== 'string') {
-    throw new Error(
-        `ResponsiveFigure "${alt}" needs a sizing spread from content-image-sizing.ts`,
-    );
 }
 
 // Full-resolution source for the lightbox, handed off via `data-lightbox-src`.

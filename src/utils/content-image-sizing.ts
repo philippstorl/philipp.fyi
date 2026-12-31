@@ -10,7 +10,7 @@ const CONTAINER_CAP_BREAKPOINT = 768;
 const CONTAINER_PADDING_PX = 48;
 const GRID_GAP_PX = 16;
 
-interface FigureSizing {
+export interface FigureSizing {
     width: number;
     sizes: string;
     widths: number[];

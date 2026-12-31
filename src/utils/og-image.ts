@@ -146,11 +146,9 @@ function buildCategoryBadgeNode(category: WorkCategory): SatoriTemplateNode {
         props: {
             style: {
                 ...labelBaseStyle,
+                marginBottom: 0,
                 display: 'flex',
                 alignItems: 'center',
-                // Parent column defaults to align-items: stretch — without
-                // this the bordered pill would stretch full-width.
-                alignSelf: 'flex-start',
                 fontWeight: 500,
                 color: text,
                 border: `1px solid ${border}`,
@@ -162,13 +160,11 @@ function buildCategoryBadgeNode(category: WorkCategory): SatoriTemplateNode {
     };
 }
 
-// Badge plus muted `company · year`, like WorkCard's meta row. The row owns
-// the bottom margin, so the badge's own is dropped.
+// Badge plus muted `company · year`, like WorkCard's meta row.
 function buildCategoryRowNode(
     category: WorkCategory,
     meta: string,
 ): SatoriTemplateNode {
-    const badge = buildCategoryBadgeNode(category);
     return {
         type: 'div',
         props: {
@@ -179,16 +175,7 @@ function buildCategoryRowNode(
                 marginBottom: labelBaseStyle.marginBottom,
             },
             children: [
-                {
-                    ...badge,
-                    props: {
-                        ...badge.props,
-                        style: {
-                            ...(badge.props.style as Record<string, unknown>),
-                            marginBottom: 0,
-                        },
-                    },
-                },
+                buildCategoryBadgeNode(category),
                 {
                     type: 'div',
                     props: {
@@ -216,13 +203,16 @@ function buildPlainLabelNode(label: string): SatoriTemplateNode {
     };
 }
 
+export type OgCard = { title: string } & (
+    | { label: string }
+    | { category: WorkCategory; meta: string; coverImagePath?: string }
+);
+
 function buildTemplate(
-    title: string,
-    label?: string,
+    card: OgCard,
     coverImageDataUri?: string,
-    category?: WorkCategory,
-    meta?: string,
 ): SatoriTemplateNode {
+    const { title } = card;
     // Cover image narrows the column -- shrink titles sooner than text-only.
     const titleSize = coverImageDataUri
         ? title.length < 45
@@ -236,13 +226,10 @@ function buildTemplate(
             ? 58
             : 46;
 
-    const labelNode = category
-        ? meta
-            ? buildCategoryRowNode(category, meta)
-            : buildCategoryBadgeNode(category)
-        : label
-          ? buildPlainLabelNode(label)
-          : { type: 'div', props: { style: { height: '40px' } } };
+    const labelNode =
+        'category' in card
+            ? buildCategoryRowNode(card.category, card.meta)
+            : buildPlainLabelNode(card.label);
 
     return {
         type: 'div',
@@ -352,28 +339,18 @@ function buildTemplate(
     };
 }
 
-export async function generateOgImage(
-    title: string,
-    label?: string,
-    coverImagePath?: string,
-    category?: WorkCategory,
-    meta?: string,
-): Promise<Response> {
-    const coverImageDataUri = coverImagePath
-        ? await buildCoverImageDataUri(coverImagePath)
-        : undefined;
+export async function generateOgImage(card: OgCard): Promise<Response> {
+    const { title } = card;
+    const coverImageDataUri =
+        'category' in card && card.coverImagePath
+            ? await buildCoverImageDataUri(card.coverImagePath)
+            : undefined;
 
     const missingGraphemes = new Set<string>();
     const svg = await satori(
         // satori() wants a real ReactNode; this file's plain {type,props}
         // objects work anyway -- Satori accepts the shape at runtime.
-        buildTemplate(
-            title,
-            label,
-            coverImageDataUri,
-            category,
-            meta,
-        ) as unknown as ReactNode,
+        buildTemplate(card, coverImageDataUri) as unknown as ReactNode,
         {
             width: OG_WIDTH,
             height: OG_HEIGHT,
