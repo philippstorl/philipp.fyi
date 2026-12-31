@@ -10,6 +10,10 @@ Entries are added by hand or with the `log-learning` skill. A new session only g
 
 ## Log
 
+### 2026-12-30
+
+- **Netlify moved the functions' Lambda runtime from `nodejs24.x` to `nodejs26.x` on its own** (issue #755). `netlify api listSiteDeploys` shows every deploy from 2026-11-07 through c0d9cf3a (2026-12-21) on `nodejs24.x` and the four of 2026-12-29 on `nodejs26.x` (still so on 2026-12-30, deploy 2adfa917); the repo changes between them were only `CLAUDE.md` and `package*.json`, nothing sets `AWS_LAMBDA_JS_RUNTIME`, and the build Node was 26 throughout, while the 12-29 logs show a newer `@netlify/build` and build image. So the runtime follows Netlify's build tooling, not this repo, and can move again unannounced. CI's Node 24 `test:functions` leg (#668) was dropped. Pinning `AWS_LAMBDA_JS_RUNTIME=nodejs26.x` in the dashboard was declined (2026-12-29): one more setting the repo can't see, so re-checking `available_functions[].r` (CLAUDE.md) stays the guard.
+
 ### 2026-12-08
 
 - **No `@astrojs/netlify` adapter** (issue #734). Netlify's Astro guide says the adapter can be skipped when a site uses no server-side features and doesn't need Image CDN for `<Image />`, which fits this site. A test build with adapter 8.2.14 on Astro 7.4.13 showed it would cost more than it gives. Astro injects its non-prerendered `/_server-islands/[name]` route whenever an adapter is set (`create-manifest.js`), so the build becomes `server` output and the adapter emits a 1.2 MB `Astro SSR` function with `path: '/*', preferStatic: true`. Every request without a static file (each 404) would then go to a function, which gets none of `netlify.toml`'s headers and costs credits. Its Image CDN service doesn't pass `position` through, which `WorkCard.astro`'s top-anchored crop needs. Skew protection mainly protects on-demand routes, actions and server islands, none of which exist here. Revisit if the site gets one of those, middleware or remote images.

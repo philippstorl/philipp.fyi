@@ -1,5 +1,5 @@
-import { CURRENT_EMPLOYER } from '@/data/employer';
-import { JOB_TITLE, hero } from '@/data/hero';
+import { CURRENT_EMPLOYER, JOB_TITLE } from '@/data/employer';
+import { hero } from '@/data/hero';
 import { SITE_NAME } from '@/data/site';
 
 export interface PersonSchema {

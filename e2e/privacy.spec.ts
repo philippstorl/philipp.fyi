@@ -83,6 +83,32 @@ test.describe('Privacy policy page', () => {
         );
     });
 
+    test('tells quoted recommendation authors about their data (issue #758)', async ({
+        page,
+    }) => {
+        await page.goto('/privacy/');
+        const article = page.locator('article');
+        await expect(
+            page.getByRole('heading', {
+                level: 2,
+                name: 'People quoted on this site',
+            }),
+        ).toBeVisible();
+        await expect(article).toContainText('from my public LinkedIn profile');
+        await expect(article).toContainText(
+            'Legal basis: Art. 6(1)(f) GDPR, my legitimate interest in presenting professional references',
+        );
+        await expect(article).toContainText(
+            'To have your recommendation changed or removed, use the contact form. You don’t need to give a reason.',
+        );
+        await expect(article).toContainText(
+            'GitHub, Inc., where the site’s source code is public',
+        );
+        await expect(
+            article.locator('a[href="/recommendations/"]'),
+        ).toBeVisible();
+    });
+
     test('links to the contact form', async ({ page }) => {
         await page.goto('/privacy/');
         const links = page.locator('article a[href="/contact/"]');
@@ -149,6 +175,7 @@ test.describe('Privacy policy page', () => {
             'https://slack.com/trust/privacy/privacy-policy',
             'https://policies.google.com/privacy',
             'https://docs.netlify.com/manage/monitoring/real-user-monitoring/',
+            'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
         ]) {
             const link = page.locator(`article a[href="${href}"]`);
             await expect(link).toHaveAttribute('target', '_blank');

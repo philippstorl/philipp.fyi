@@ -67,9 +67,20 @@ if (missingHeadings.length > 0) {
 // `### ` line, so any other heading below `## Log` drops or misfiles entries.
 const logStart = lines.findIndex((line) => isHeading(line, 'Log'));
 const logLines = logStart === -1 ? [] : lines.slice(logStart + 1);
+const isDay = (line) => /^### \d{4}-\d{2}-\d{2}\s*$/.test(line);
+const firstDay = logLines.findIndex(isDay);
 logLines.forEach((line, offset) => {
-    if (!/^ {0,3}#/.test(line) || /^### \d{4}-\d{2}-\d{2}\s*$/.test(line))
-        return;
+    // The loader drops text above the first day heading (issue #764).
+    if (
+        (firstDay === -1 || offset < firstDay) &&
+        line.trim() &&
+        !/^ {0,3}#/.test(line)
+    ) {
+        problems.push(
+            `LEARNINGS.md line ${logStart + offset + 2}: "${line.slice(0, 60)}" sits below "## Log" but above any "### YYYY-MM-DD" day heading, so load-learnings.js drops it; add the day heading above it`,
+        );
+    }
+    if (!/^ {0,3}#/.test(line) || isDay(line)) return;
     const date = /\d{4}-\d{2}-\d{2}/.exec(line)?.[0];
     problems.push(
         `LEARNINGS.md line ${logStart + offset + 2}: "${line}" below "## Log" should be ${date ? `"### ${date}"` : 'a "### YYYY-MM-DD" day heading'}, the only heading load-learnings.js reads there`,

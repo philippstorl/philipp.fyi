@@ -46,11 +46,56 @@ const headFile = tryGit(
     '--git-path',
     'doc-sync-last-head',
 )?.trim();
-let lastHead;
+let recorded;
 try {
-    lastHead = fs.readFileSync(resolve(cwd, headFile), 'utf8').trim();
+    recorded = fs.readFileSync(resolve(cwd, headFile), 'utf8').trim();
 } catch {}
-if (head && headFile && head !== lastHead) {
+let lastHead = recorded;
+// A new linked worktree has no record, but its commits are this session's: start where
+// it was created (the oldest entry of its own HEAD reflog), else from the newer of the
+// main checkout's record and the fork point from the default branch.
+const gitDir = tryGit('rev-parse', '--git-dir')?.trim();
+const commonDir = tryGit('rev-parse', '--git-common-dir')?.trim();
+if (
+    !lastHead &&
+    head &&
+    gitDir &&
+    commonDir &&
+    resolve(cwd, gitDir) !== resolve(cwd, commonDir)
+) {
+    const isAncestor = (a, b) =>
+        tryGit('merge-base', '--is-ancestor', a, b) !== null;
+    const created = tryGit('rev-list', '-g', 'HEAD')?.trim().split('\n').at(-1);
+    if (created && isAncestor(created, head)) {
+        lastHead = created;
+    } else {
+        let mainHead;
+        try {
+            mainHead = fs
+                .readFileSync(
+                    resolve(cwd, commonDir, 'doc-sync-last-head'),
+                    'utf8',
+                )
+                .trim();
+        } catch {}
+        const defaultBranch = [
+            'refs/remotes/origin/HEAD',
+            'refs/heads/main',
+            'refs/heads/master',
+        ].find((ref) => tryGit('rev-parse', '--verify', '-q', ref) !== null);
+        const forkPoint = defaultBranch
+            ? tryGit('merge-base', head, defaultBranch)?.trim()
+            : undefined;
+        const seeds = [mainHead, forkPoint].filter(
+            (sha) => sha && isAncestor(sha, head),
+        );
+        lastHead =
+            seeds.find((sha) =>
+                seeds.every((other) => isAncestor(other, sha)),
+            ) ?? seeds[0];
+    }
+}
+if (head && headFile && head !== recorded) {
     try {
         fs.writeFileSync(resolve(cwd, headFile), `${head}\n`);
     } catch {}

@@ -15,6 +15,9 @@ interface OgImageProps {
     label?: string;
     coverImagePath?: string;
     category?: WorkCategory;
+    // Case studies only: rendered as `company · year` beside the badge.
+    company?: string;
+    year?: string;
 }
 
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---/;
@@ -84,6 +87,8 @@ export const getStaticPaths: GetStaticPaths = async () => {
                 props: {
                     title: entry.data.title,
                     category: entry.data.category,
+                    company: entry.data.company,
+                    year: entry.data.year,
                     coverImagePath,
                 } satisfies OgImageProps,
             };
@@ -101,6 +106,8 @@ export const getStaticPaths: GetStaticPaths = async () => {
 };
 
 export const GET: APIRoute<OgImageProps> = async ({ props }) => {
-    const { title, label, coverImagePath, category } = props;
-    return generateOgImage(title, label, coverImagePath, category);
+    const { title, label, coverImagePath, category, company, year } = props;
+    // Same `company · year` meta row as WorkCard.astro.
+    const meta = company && year ? `${company} · ${year}` : undefined;
+    return generateOgImage(title, label, coverImagePath, category, meta);
 };

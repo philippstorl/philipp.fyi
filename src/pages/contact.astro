@@ -7,6 +7,7 @@ import PageHeader from '@/components/ui/PageHeader.astro';
 import SocialIcon from '@/components/ui/SocialIcon.astro';
 import NewTabIndicator from '@/components/ui/NewTabIndicator.astro';
 import ContactForm from '@/components/ui/ContactForm';
+import { JOB_TITLE } from '@/data/employer';
 import { hero, type HeroLink } from '@/data/hero';
 import { staticPageMeta } from '@/data/static-pages';
 
@@ -19,7 +20,7 @@ const contactLinkLabels: Record<HeroLink['icon'], string> = {
 
 <BaseLayout
     {...staticPageMeta('contact')}
-    description="Get in touch with Philipp Storl, Principal Web Engineer based in the Chemnitz / Leipzig area, Germany."
+    description={`Get in touch with Philipp Storl, ${JOB_TITLE} based in the Chemnitz / Leipzig area, Germany.`}
 >
     <Header />
     <Main>

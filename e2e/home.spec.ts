@@ -4,6 +4,7 @@ import { NEW_TAB_SUFFIX } from '../src/utils/a11y';
 import { hero } from '../src/data/hero';
 import { SITE_NAME } from '../src/data/site';
 import { GITHUB_URL, LINKEDIN_URL } from '../src/data/social';
+import { caseStudyCompany, companyMetaPattern } from './helpers/case-studies';
 
 test.describe('Home page', () => {
     test('has correct title and headline', async ({ page }) => {
@@ -105,12 +106,16 @@ test.describe('Home page', () => {
         const cards = page.locator('#work article');
         await expect(cards).toHaveCount(4);
         for (const card of await cards.all()) {
-            await expect(card).toContainText(/Staffbase, · \d{4}/);
+            const href = await card.getByRole('link').getAttribute('href');
+            const slug = href?.match(/^\/work\/([^/]+)\/$/)?.[1];
+            expect(slug, href ?? 'no href').toBeDefined();
+            const metaPattern = companyMetaPattern(caseStudyCompany(slug!));
+            await expect(card).toContainText(metaPattern);
             // The title comes first in the DOM, so heading navigation reads
             // the company and year after it, while the meta row stays on top
             // visually (#759).
             const heading = card.getByRole('heading', { level: 3 });
-            const meta = card.getByText(/^Staffbase/);
+            const meta = card.getByText(metaPattern);
             expect(
                 await heading.evaluate(
                     (h, m) =>

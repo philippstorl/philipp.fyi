@@ -7,16 +7,22 @@ import tty from 'tty';
 // conventional-commits skill's "PR description" structure. Exit 2 blocks the call
 // and shows stderr to Claude; anything it can't read or parse is let through.
 
-const GH_PR_WRITE = /\bgh\s+pr\s+(?:create|edit)\b/g;
+// `new` is an alias of `create`.
+const GH_PR_WRITE = /\bgh\s+pr\s+(create|new|edit)\b/g;
 // A body flag and its separator; the value is read as a shell word after it.
-const BODY_FLAG = /(?<=\s)(--body-file|-F|--body|-b)(?:=|(?:[ \t]|\\\n)+)/g;
+// Short flags also take an attached value (`-Fbody.md`).
+const BODY_FLAG =
+    /(?<=\s)(?:(--body-file|--body)(?:=|(?:[ \t]|\\\n)+)|(-F|-b)(?:=|(?:[ \t]|\\\n)+)?)/g;
+// Flags that make `gh pr create` build the body itself, without the skill's structure.
+const FILL_FLAG =
+    /(?<=\s)(?:-f|--fill(?:-first|-verbose)?|-T|--template)(?=[\s=]|$)/g;
 const HEREDOC_START =
     /^<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([^\s;&|<>()'"`]+))/;
 // `--body "$(cat <<'EOF' ... EOF\n)"` and `--body "$(cat path)"` are read; any other
 // `$` or backtick in a body or path can't be resolved here.
 const CAT_HEREDOC = /^"\$\(cat[ \t]*(?=<<)/;
 const CAT_SUBSTITUTION =
-    /^"?\$\(cat\s+(?:"([^"]+)"|'([^']+)'|([^\s<)]\S*?))\s*\)/;
+    /^"?\$\(cat\s+(?:--\s+)?(?:"([^"]+)"|'([^']+)'|([^\s<)]\S*?))\s*\)/;
 
 const expandHome = (path) => path.replace(/^~(?=\/|$)/, homedir());
 
@@ -205,22 +211,30 @@ function resolveCwd(command, scan, index, cwd) {
     return cwd;
 }
 
-// Returns the body one `gh pr create|edit` would send, or null when it sends none
-// (e.g. `gh pr edit --add-label`) or the hook can't tell what it would be.
-function extractBody(command, scan, index, cwd) {
+// Returns the body one `gh pr create|edit` would send, FILLED when `create` builds it
+// from commits or a template, or null when it sends none (e.g. `gh pr edit
+// --add-label`) or the hook can't tell what it would be.
+const FILLED = Symbol('filled');
+function extractBody(command, scan, index, cwd, subcommand) {
     const id = scan.frame[index];
     const end = Math.min(
         scan.ends.find((e) => e.frame === id && e.index > index)?.index ??
             command.length,
         scan.closes[id] ?? command.length,
     );
-    const flags = [...command.slice(index, end).matchAll(BODY_FLAG)].filter(
-        (m) => scan.frame[index + m.index] === id,
-    );
-    const isFile = (m) => m[1] === '--body-file' || m[1] === '-F';
+    const own = (pattern) =>
+        [...command.slice(index, end).matchAll(pattern)].filter(
+            (m) => scan.frame[index + m.index] === id,
+        );
+    const flags = own(BODY_FLAG);
+    const isFile = (m) => ['--body-file', '-F'].includes(m[1] ?? m[2]);
     // gh sends the last value given.
     const flag = flags.findLast(isFile) ?? flags.at(-1);
-    if (!flag) return null;
+    if (!flag) {
+        return subcommand !== 'edit' && own(FILL_FLAG).length > 0
+            ? FILLED
+            : null;
+    }
     const start = index + flag.index + flag[0].length;
     const value = command.slice(start, end);
     const read = (path) =>
@@ -254,38 +268,57 @@ function extractBody(command, scan, index, cwd) {
     return readWord(value, 0)?.text ?? null;
 }
 
-// Returns the body of every `gh pr create|edit` in `command` that the hook can read.
-export function extractBodies(command, cwd) {
+// Returns the problems with every `gh pr create|edit` in `command` that the hook
+// can read.
+export function findCommandProblems(command, cwd) {
     const scan = scanShell(command);
-    const bodies = [];
+    const problems = [];
     for (const match of command.matchAll(GH_PR_WRITE)) {
         if (scan.frame[match.index] === -1) continue;
+        let body;
         try {
-            const body = extractBody(command, scan, match.index, cwd);
-            if (body !== null) bodies.push(body);
+            body = extractBody(command, scan, match.index, cwd, match[1]);
         } catch {
             // Unreadable body file: let it through.
+            continue;
+        }
+        if (body === FILLED) {
+            problems.push(
+                `\`gh pr ${match[1]}\` with \`--fill\`/\`--template\` and no \`--body\`/\`--body-file\` sends a body without \`## Summary\`/\`## Test plan\`; pass the body with \`--body-file\``,
+            );
+        } else if (body !== null) {
+            problems.push(...findBodyProblems(body));
         }
     }
-    return bodies;
+    return [...new Set(problems)];
 }
+
+const LINK = /^(?:Resolves|Relates to|Fixes|Closes) #(\d+)[ \t]*$/;
 
 export function findBodyProblems(body) {
     const problems = [];
-    const link = body.match(
-        /^(?:Resolves|Relates to|Fixes|Closes) #(\d+)[ \t]*$/m,
-    );
-    if (link) {
-        const next = body
-            .slice(link.index + link[0].length)
-            .split('\n')
-            .map((line) => line.trim())
-            .find(Boolean);
-        if (next !== `- #${link[1]}`) {
-            problems.push(
-                `put \`- #${link[1]}\` on its own line after \`${link[0].trim()}\` (separated by a blank line); it makes GitHub show the issue title`,
-            );
+    const lines = body.split('\n').map((line) => line.trim());
+    // Consecutive link lines (blank lines between are fine) share one block of
+    // `- #N` bullets after them, in any order: the single-issue shape, or the
+    // stacked `Resolves #1\nResolves #2\n\n- #1\n- #2`.
+    for (let i = 0; i < lines.length; i++) {
+        if (!LINK.test(lines[i])) continue;
+        const links = [];
+        let j = i;
+        while (j < lines.length && (LINK.test(lines[j]) || !lines[j])) {
+            if (lines[j]) links.push(lines[j]);
+            j++;
         }
+        const bullets = lines.slice(j).filter(Boolean).slice(0, links.length);
+        for (const link of links) {
+            const number = LINK.exec(link)[1];
+            if (!bullets.includes(`- #${number}`)) {
+                problems.push(
+                    `put \`- #${number}\` on its own line after \`${link}\` (separated by a blank line; with several links, list their bullets together after the last one); it makes GitHub show the issue title`,
+                );
+            }
+        }
+        i = j - 1;
     }
     for (const heading of ['## Summary', '## Test plan']) {
         if (!new RegExp(`^${heading}[ \\t]*$`, 'm').test(body)) {
@@ -307,13 +340,7 @@ function main() {
     if (typeof command !== 'string' || !command.includes('gh')) return;
     let problems;
     try {
-        problems = [
-            ...new Set(
-                extractBodies(command, input.cwd ?? process.cwd()).flatMap(
-                    findBodyProblems,
-                ),
-            ),
-        ];
+        problems = findCommandProblems(command, input.cwd ?? process.cwd());
     } catch {
         return;
     }
@@ -326,4 +353,13 @@ function main() {
     process.exit(2);
 }
 
-if (process.argv[1] === import.meta.filename) main();
+// argv[1] keeps symlinks while import.meta.filename is resolved, so a path through a
+// symlinked directory (e.g. macOS /tmp) would otherwise skip main() (issue #764).
+const isEntryPoint = () => {
+    try {
+        return fs.realpathSync(process.argv[1]) === import.meta.filename;
+    } catch {
+        return false;
+    }
+};
+if (isEntryPoint()) main();
