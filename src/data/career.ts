@@ -42,7 +42,7 @@ export const career: CareerEntry[] = [
                     'Made the day-to-day calls on architecture, tooling, and technical direction, as the team’s most experienced engineer on the stack.',
                     'Contributed to web strategy with the CMO and senior stakeholders, drove the "One Staffbase Experience" initiative aligning Brand, Web, and Product Design, and authored the Web Team’s Vision and Mission document, naming fragmented ownership as a structural risk and proposing single ownership plus metrics tying web work to pipeline impact.',
                     'Expanded staffbase.com to five languages (English, German, French, Spanish, Japanese), holding quality across every locale as it grew.',
-                    'Drove a navigation rebuild to a hard external deadline, coordinating SensioLabs, writing and reviewing code, shipping on time.',
+                    'Drove a navigation rebuild to a hard external deadline, coordinating SensioLabs, reviewing code, shipping on time.',
                     'Built tooling and documentation that let marketing update the site without a developer, turning a bottleneck into self-service.',
                     'Owned the web tool stack, vendor contracts, and billing.',
                     'Set up the team’s AI-assisted development workflow: draft PRs reviewed and fixed with GitHub Copilot first, with a human required to review, approve, and understand the code before merge, plus Copilot instructions and Claude.md files. Connected web to the product engineering AI community. Faster shipping, fewer review cycles.',
