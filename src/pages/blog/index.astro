@@ -1,14 +1,14 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro'
-import Header from '@/components/layout/Header.astro'
-import Main from '@/components/layout/Main.astro'
-import Footer from '@/components/layout/Footer.astro'
-import { staticPageMeta } from '@/data/static-pages'
-import { stripContentExtension } from '@/utils/slug'
-import { formatBlogDate } from '@/utils/date'
-import { getPublishedBlogPosts } from '@/utils/blog-posts'
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/layout/Header.astro';
+import Main from '@/components/layout/Main.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { staticPageMeta } from '@/data/static-pages';
+import { stripContentExtension } from '@/utils/slug';
+import { formatBlogDate } from '@/utils/date';
+import { getPublishedBlogPosts } from '@/utils/blog-posts';
 
-const posts = await getPublishedBlogPosts()
+const posts = await getPublishedBlogPosts();
 ---
 
 <BaseLayout
@@ -38,7 +38,7 @@ const posts = await getPublishedBlogPosts()
         ) : (
             <ol role="list" class="flex flex-col divide-y divide-border">
                 {posts.map((post) => {
-                    const href = `/blog/${stripContentExtension(post.id)}/`
+                    const href = `/blog/${stripContentExtension(post.id)}/`;
                     return <li
                         class="group relative cursor-pointer py-8 focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-background"
                     >
@@ -63,7 +63,7 @@ const posts = await getPublishedBlogPosts()
                         <p class="text-sm leading-relaxed text-muted">
                             {post.data.description}
                         </p>
-                    </li>
+                    </li>;
                 })}
             </ol>
         )}

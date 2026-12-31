@@ -1,39 +1,39 @@
-import { withHsts } from './_shared/hsts'
-import { postToSlack, truncateForSlack } from './_shared/slack'
-import { verifyNetlifySignature } from './_shared/verify-netlify-signature'
+import { withHsts } from './_shared/hsts';
+import { postToSlack, truncateForSlack } from './_shared/slack';
+import { verifyNetlifySignature } from './_shared/verify-netlify-signature';
 
 interface DeployNotification {
-    id?: string
-    state?: string
-    context?: string
-    branch?: string
-    error_message?: string
-    deploy_ssl_url?: string
-    admin_url?: string
-    name?: string
+    id?: string;
+    state?: string;
+    context?: string;
+    branch?: string;
+    error_message?: string;
+    deploy_ssl_url?: string;
+    admin_url?: string;
+    name?: string;
 }
 
 // `branch` etc. ultimately come from user-chosen git input — same injection risk as csp-report.ts's fields.
-const MAX_FIELD_LENGTH = 500
+const MAX_FIELD_LENGTH = 500;
 
 // `payload` is only cast, not runtime-validated per field — coerce so a non-string field can't throw.
 function sanitizeField(value: unknown): string {
-    return truncateForSlack(String(value), MAX_FIELD_LENGTH, '… (truncated)')
+    return truncateForSlack(String(value), MAX_FIELD_LENGTH, '… (truncated)');
 }
 
 // admin_url is the site's general admin page (e.g. https://app.netlify.com/projects/<site>),
 // not the specific deploy — appending /deploys/<id> is what links to the actual deploy.
 function deployAdminUrl(deploy: DeployNotification): string | undefined {
-    if (!deploy.admin_url) return undefined
+    if (!deploy.admin_url) return undefined;
     return deploy.id
         ? `${deploy.admin_url}/deploys/${deploy.id}`
-        : deploy.admin_url
+        : deploy.admin_url;
 }
 
 function summarize(deploy: DeployNotification): string {
-    const failed = deploy.state === 'error' || Boolean(deploy.error_message)
-    const site = deploy.name ? sanitizeField(deploy.name) : 'philipp.fyi'
-    const adminUrl = deployAdminUrl(deploy)
+    const failed = deploy.state === 'error' || Boolean(deploy.error_message);
+    const site = deploy.name ? sanitizeField(deploy.name) : 'philipp.fyi';
+    const adminUrl = deployAdminUrl(deploy);
 
     return [
         failed
@@ -50,27 +50,27 @@ function summarize(deploy: DeployNotification): string {
         adminUrl ? `*Admin:* ${sanitizeField(adminUrl)}` : null,
     ]
         .filter((line) => line !== null)
-        .join('\n')
+        .join('\n');
 }
 
 const handler = async (req: Request): Promise<Response> => {
     if (req.method !== 'POST') {
-        return new Response('Method Not Allowed', { status: 405 })
+        return new Response('Method Not Allowed', { status: 405 });
     }
 
-    const secret = process.env.DEPLOY_NOTIFICATION_WEBHOOK_SECRET
+    const secret = process.env.DEPLOY_NOTIFICATION_WEBHOOK_SECRET;
     if (!secret) {
         console.error(
             'DEPLOY_NOTIFICATION_WEBHOOK_SECRET is not configured; rejecting deploy notification',
-        )
-        return new Response('Unauthorized', { status: 401 })
+        );
+        return new Response('Unauthorized', { status: 401 });
     }
 
-    let rawBody: string
+    let rawBody: string;
     try {
-        rawBody = await req.text()
+        rawBody = await req.text();
     } catch {
-        return new Response('Invalid request body', { status: 400 })
+        return new Response('Invalid request body', { status: 400 });
     }
 
     if (
@@ -82,31 +82,31 @@ const handler = async (req: Request): Promise<Response> => {
     ) {
         console.error(
             'Deploy notification signature verification failed; rejecting request',
-        )
-        return new Response('Unauthorized', { status: 401 })
+        );
+        return new Response('Unauthorized', { status: 401 });
     }
 
-    let payload: unknown
+    let payload: unknown;
     try {
-        payload = JSON.parse(rawBody)
+        payload = JSON.parse(rawBody);
     } catch {
-        return new Response('Invalid JSON body', { status: 400 })
+        return new Response('Invalid JSON body', { status: 400 });
     }
 
     if (typeof payload !== 'object' || payload === null) {
-        return new Response('Invalid JSON body', { status: 400 })
+        return new Response('Invalid JSON body', { status: 400 });
     }
 
-    const webhookUrl = process.env.SLACK_DEPLOY_WEBHOOK_URL
+    const webhookUrl = process.env.SLACK_DEPLOY_WEBHOOK_URL;
     if (webhookUrl) {
         await postToSlack(
             webhookUrl,
             summarize(payload as DeployNotification),
             'Failed to post deploy notification to Slack',
-        )
+        );
     }
 
-    return new Response(null, { status: 204 })
-}
+    return new Response(null, { status: 204 });
+};
 
-export default withHsts(handler)
+export default withHsts(handler);

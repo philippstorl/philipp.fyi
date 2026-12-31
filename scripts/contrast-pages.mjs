@@ -29,20 +29,20 @@ export const pages = [
     },
     // Same nonexistent-route convention as e2e/404.spec.ts.
     { reportedPath: '/404', gotoPath: '/this-page-does-not-exist/' },
-]
+];
 
-export const themes = ['light', 'dark']
+export const themes = ['light', 'dark'];
 
 export function resultFileName(reportedPath, theme) {
-    return `${reportedPath}__${theme}`.replace(/[^a-z0-9_-]/gi, '_') + '.json'
+    return `${reportedPath}__${theme}`.replace(/[^a-z0-9_-]/gi, '_') + '.json';
 }
 
 export function expectedResultFileNames() {
-    const names = []
+    const names = [];
     for (const { reportedPath } of pages) {
         for (const theme of themes) {
-            names.push(resultFileName(reportedPath, theme))
+            names.push(resultFileName(reportedPath, theme));
         }
     }
-    return names
+    return names;
 }

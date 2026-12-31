@@ -1,15 +1,15 @@
 ---
-import { getNavLinkAriaCurrent } from '@/utils/nav-active'
+import { getNavLinkAriaCurrent } from '@/utils/nav-active';
 
 interface Props {
-    href: string
-    label: string
-    pathname: string
-    variant: 'desktop' | 'mobile'
+    href: string;
+    label: string;
+    pathname: string;
+    variant: 'desktop' | 'mobile';
 }
 
-const { href, label, pathname, variant } = Astro.props
-const ariaCurrent = getNavLinkAriaCurrent(pathname, href)
+const { href, label, pathname, variant } = Astro.props;
+const ariaCurrent = getNavLinkAriaCurrent(pathname, href);
 ---
 
 {/* Ghost button (issue #726). The current-page state is styled from aria-current alone, so Header.astro's client update only sets the attribute; forced colors repaints the fill to Canvas and paints a backplate behind the label, so there the cue is a Highlight border, not a fill + text pair (issue #744). */}

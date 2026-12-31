@@ -1,6 +1,6 @@
-import { defineCollection } from 'astro:content'
-import { glob } from 'astro/loaders'
-import { z } from 'astro/zod'
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const work = defineCollection({
     loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/work' }),
@@ -26,7 +26,7 @@ const work = defineCollection({
             /** Optional teaser screenshot shown on the homepage card */
             coverImage: image().optional(),
         }),
-})
+});
 
 const principles = defineCollection({
     loader: glob({ pattern: '**/*.md', base: './src/content/principles' }),
@@ -36,7 +36,7 @@ const principles = defineCollection({
         description: z.string(),
         // No order field — display order comes from filename prefix (01-, 02-, …)
     }),
-})
+});
 
 const blog = defineCollection({
     loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
@@ -49,6 +49,6 @@ const blog = defineCollection({
         // is omitted entirely, which would let a post silently skip tagging.
         tags: z.array(z.string()).min(1),
     }),
-})
+});
 
-export const collections = { work, principles, blog }
+export const collections = { work, principles, blog };

@@ -1,14 +1,14 @@
 ---
 interface ThemeOption {
-    value: 'light' | 'system' | 'dark'
-    label: string
+    value: 'light' | 'system' | 'dark';
+    label: string;
 }
 
 const options: ThemeOption[] = [
     { value: 'light', label: 'Light mode' },
     { value: 'system', label: 'System preference' },
     { value: 'dark', label: 'Dark mode' },
-]
+];
 ---
 
 {/* Without JS the buttons are inert with none pressed (issue #421): gone below md, invisible above so the desktop header keeps its layout. */}
@@ -84,37 +84,37 @@ const options: ThemeOption[] = [
     styling follows from the aria-pressed: classes. CSP hash registered in
     astro.config.mjs; recompute if this changes. */}
 <script is:inline>
-    ;(function () {
-        let stored = null
+    (function () {
+        let stored = null;
         try {
-            stored = localStorage.getItem('theme')
+            stored = localStorage.getItem('theme');
         } catch {
             // Storage blocked: mark 'system', which BaseLayout then applies.
         }
         const theme =
-            stored === 'light' || stored === 'dark' ? stored : 'system'
+            stored === 'light' || stored === 'dark' ? stored : 'system';
         document.querySelectorAll('[data-theme-value]').forEach(function (btn) {
-            const active = btn.getAttribute('data-theme-value') === theme
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false')
-        })
-    })()
+            const active = btn.getAttribute('data-theme-value') === theme;
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+    })();
 </script>
 
 <script>
     // Header is transition:persist'ed, so this runs once per session and
     // listeners stay attached across navigations.
-    type Theme = 'light' | 'dark' | 'system'
+    type Theme = 'light' | 'dark' | 'system';
 
     function isTheme(value: string | null): value is Theme {
-        return value === 'light' || value === 'dark' || value === 'system'
+        return value === 'light' || value === 'dark' || value === 'system';
     }
 
     function getStoredTheme(): Theme {
         try {
-            const stored = localStorage.getItem('theme')
-            return stored === 'light' || stored === 'dark' ? stored : 'system'
+            const stored = localStorage.getItem('theme');
+            return stored === 'light' || stored === 'dark' ? stored : 'system';
         } catch {
-            return 'system'
+            return 'system';
         }
     }
 
@@ -125,98 +125,101 @@ const options: ThemeOption[] = [
             .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
             .forEach((meta) => {
                 if (!meta.hasAttribute('data-media')) {
-                    meta.dataset.media = meta.media
+                    meta.dataset.media = meta.media;
                 }
-                const original = meta.dataset.media ?? ''
+                const original = meta.dataset.media ?? '';
                 meta.media =
                     theme === 'system'
                         ? original
                         : meta.dataset.scheme === theme
                           ? 'all'
-                          : 'not all'
-            })
+                          : 'not all';
+            });
     }
 
     function applyTheme(theme: Theme) {
-        const html = document.documentElement
+        const html = document.documentElement;
         if (theme === 'dark') {
-            html.classList.add('dark')
+            html.classList.add('dark');
         } else if (theme === 'light') {
-            html.classList.remove('dark')
+            html.classList.remove('dark');
         } else {
             html.classList.toggle(
                 'dark',
                 window.matchMedia('(prefers-color-scheme: dark)').matches,
-            )
+            );
         }
-        syncThemeColor(theme)
+        syncThemeColor(theme);
     }
 
-    const buttons = document.querySelectorAll('[data-theme-value]')
+    const buttons = document.querySelectorAll('[data-theme-value]');
 
     // Enables the fade only now, or Firefox fades in the pre-paint flip (#672).
     // Keep the style read: without it Firefox still fades (CI can't catch it).
     const toggleGroup = document.querySelector<HTMLElement>(
         '[data-theme-toggle]',
-    )
+    );
     if (toggleGroup) {
-        buttons.forEach((btn) => getComputedStyle(btn).backgroundColor)
-        toggleGroup.dataset.themeReady = ''
+        buttons.forEach((btn) => getComputedStyle(btn).backgroundColor);
+        toggleGroup.dataset.themeReady = '';
     }
 
     function setActiveButtons(theme: Theme) {
         buttons.forEach((btn) => {
-            const active = btn.getAttribute('data-theme-value') === theme
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false')
-        })
+            const active = btn.getAttribute('data-theme-value') === theme;
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
     }
 
-    let currentTheme = getStoredTheme()
-    let themeUnsaved = false
+    let currentTheme = getStoredTheme();
+    let themeUnsaved = false;
 
     buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
-            const next = btn.getAttribute('data-theme-value')
-            if (!isTheme(next)) return
+            const next = btn.getAttribute('data-theme-value');
+            if (!isTheme(next)) return;
             try {
                 if (next === 'system') {
-                    localStorage.removeItem('theme')
+                    localStorage.removeItem('theme');
                 } else {
-                    localStorage.setItem('theme', next)
+                    localStorage.setItem('theme', next);
                 }
-                themeUnsaved = false
+                themeUnsaved = false;
             } catch {
                 // Storage blocked: still apply the choice for this session.
-                themeUnsaved = true
+                themeUnsaved = true;
             }
-            currentTheme = next
-            applyTheme(next)
-            setActiveButtons(next)
-        })
-    })
+            currentTheme = next;
+            applyTheme(next);
+            setActiveButtons(next);
+        });
+    });
 
     // Runs after BaseLayout's after-swap listener (registered earlier), which
     // can only reapply the stored theme, not an unsaved one.
     document.addEventListener('astro:after-swap', () => {
-        if (themeUnsaved) applyTheme(currentTheme)
-    })
+        if (themeUnsaved) applyTheme(currentTheme);
+    });
 
     // Follows a theme change made in another tab; a null key is clear().
     window.addEventListener('storage', (event) => {
-        if (event.storageArea !== localStorage) return
-        if (event.key !== 'theme' && event.key !== null) return
-        currentTheme = getStoredTheme()
-        themeUnsaved = false
-        applyTheme(currentTheme)
-        setActiveButtons(currentTheme)
-    })
+        if (event.storageArea !== localStorage) return;
+        if (event.key !== 'theme' && event.key !== null) return;
+        currentTheme = getStoredTheme();
+        themeUnsaved = false;
+        applyTheme(currentTheme);
+        setActiveButtons(currentTheme);
+    });
 
     // Live-updates the applied theme while 'system' is selected.
     window
         .matchMedia('(prefers-color-scheme: dark)')
         .addEventListener('change', (event) => {
             if (currentTheme === 'system') {
-                document.documentElement.classList.toggle('dark', event.matches)
+                document.documentElement.classList.toggle(
+                    'dark',
+                    event.matches,
+                );
             }
-        })
+        });
 </script>

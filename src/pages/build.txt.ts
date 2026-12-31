@@ -1,4 +1,4 @@
-import type { APIRoute } from 'astro'
+import type { APIRoute } from 'astro';
 
 // Static /build.txt for verifying the live deploy. Netlify env vars: CONTEXT,
 // HEAD (branch), COMMIT_REF (SHA) -- undefined locally, hence the fallbacks.
@@ -9,9 +9,9 @@ export const GET: APIRoute = () => {
         `CONTEXT:    ${process.env.CONTEXT ?? 'local'}`,
         `BRANCH:     ${process.env.HEAD ?? 'unknown'}`,
         `COMMIT:     ${process.env.COMMIT_REF ?? 'unknown'}`,
-    ]
+    ];
 
     return new Response(lines.join('\n') + '\n', {
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-    })
-}
+    });
+};

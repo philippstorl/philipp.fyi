@@ -1,5 +1,5 @@
 ---
-import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 ---
 
 <dialog
@@ -86,21 +86,21 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
     function initLightbox() {
         const dialog = document.getElementById(
             'lightbox',
-        ) as HTMLDialogElement | null
-        const track = document.getElementById('lightbox-track')
-        const caption = document.getElementById('lightbox-caption')
-        const counter = document.getElementById('lightbox-counter')
-        const announcement = document.getElementById('lightbox-announcement')
+        ) as HTMLDialogElement | null;
+        const track = document.getElementById('lightbox-track');
+        const caption = document.getElementById('lightbox-caption');
+        const counter = document.getElementById('lightbox-counter');
+        const announcement = document.getElementById('lightbox-announcement');
         const closeBtn = document.getElementById(
             'lightbox-close',
-        ) as HTMLButtonElement | null
+        ) as HTMLButtonElement | null;
         const prevBtn = document.getElementById(
             'lightbox-prev',
-        ) as HTMLButtonElement | null
+        ) as HTMLButtonElement | null;
         const nextBtn = document.getElementById(
             'lightbox-next',
-        ) as HTMLButtonElement | null
-        const proseRoot = document.querySelector('.prose')
+        ) as HTMLButtonElement | null;
+        const proseRoot = document.querySelector('.prose');
 
         if (
             !dialog ||
@@ -113,76 +113,76 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
             !nextBtn ||
             !proseRoot
         ) {
-            return
+            return;
         }
 
         // Whole article is one gallery, in document order.
         const figures = Array.from(proseRoot.querySelectorAll('figure')).filter(
             (figure) => figure.querySelector('img'),
-        )
+        );
 
-        let currentIndex = 0
-        let lastTrigger: HTMLElement | null = null
-        let scrollTimeout: ReturnType<typeof setTimeout>
+        let currentIndex = 0;
+        let lastTrigger: HTMLElement | null = null;
+        let scrollTimeout: ReturnType<typeof setTimeout>;
         // Slide goTo() is scrolling to; settled readings elsewhere are stale
         // (queued before its scroll moved the track) until it lands.
-        let scrollTarget: number | null = null
+        let scrollTarget: number | null = null;
 
         // Checked at call time so a live preference change applies immediately.
         const prefersReducedMotion = () =>
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
         const describe = (figure: Element) => {
-            const img = figure.querySelector('img')
-            const figcaption = figure.querySelector('figcaption')
+            const img = figure.querySelector('img');
+            const figcaption = figure.querySelector('figcaption');
             return {
                 // Full-resolution src, not the downscaled inline one.
                 src: img?.dataset.lightboxSrc || img?.src || '',
                 alt: img?.alt || '',
                 caption: figcaption?.textContent?.trim() || '',
-            }
-        }
+            };
+        };
 
         // Read once, up front -- nav reads this array, not the live DOM.
-        const slides = figures.map(describe)
-        const slideElements: HTMLDivElement[] = []
-        const slideImages: HTMLImageElement[] = []
+        const slides = figures.map(describe);
+        const slideElements: HTMLDivElement[] = [];
+        const slideImages: HTMLImageElement[] = [];
 
         // Full-res src only for a slide and its neighbors, so swipes find the
         // next one loaded without fetching the whole gallery (issue #511).
         const loadAround = (index: number) => {
             for (let i = index - 1; i <= index + 1; i++) {
-                const img = slideImages[i]
-                const src = slides[i]?.src
-                if (!img || !src || img.getAttribute('src')) continue
-                img.fetchPriority = i === index ? 'high' : 'low'
-                img.src = src
+                const img = slideImages[i];
+                const src = slides[i]?.src;
+                if (!img || !src || img.getAttribute('src')) continue;
+                img.fetchPriority = i === index ? 'high' : 'low';
+                img.src = src;
             }
-        }
+        };
 
-        const multiple = figures.length > 1
+        const multiple = figures.length > 1;
 
         // A full stop between parts, so screen readers pause after each one.
         const sentence = (text: string) => {
-            const trimmed = text.trim()
+            const trimmed = text.trim();
             return !trimmed || /[.!?…]["'”’)\]]*$/.test(trimmed)
                 ? trimmed
-                : `${trimmed}.`
-        }
+                : `${trimmed}.`;
+        };
 
         const updateCaption = ({ announceAlt = true } = {}) => {
-            const slide = slides[currentIndex]
-            if (!slide) return
-            caption.textContent = slide.caption
+            const slide = slides[currentIndex];
+            if (!slide) return;
+            caption.textContent = slide.caption;
             counter.textContent = multiple
                 ? `${currentIndex + 1} / ${figures.length}`
-                : ''
+                : '';
             // On open the trigger's "Enlarge image: <alt>" name was just heard.
             // A caption the alt already contains (a bare date) isn't repeated.
-            const alt = announceAlt ? slide.alt : ''
+            const alt = announceAlt ? slide.alt : '';
             const repeatsAlt = alt
                 .toLowerCase()
-                .includes(slide.caption.toLowerCase())
+                .includes(slide.caption.toLowerCase());
             announcement.textContent = [
                 alt,
                 repeatsAlt ? '' : slide.caption,
@@ -192,10 +192,10 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
             ]
                 .map(sentence)
                 .filter(Boolean)
-                .join(' ')
-            const focused = document.activeElement
-            prevBtn.disabled = currentIndex === 0
-            nextBtn.disabled = currentIndex === figures.length - 1
+                .join(' ');
+            const focused = document.activeElement;
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === figures.length - 1;
             // Disabling the focused button drops focus to <body>, outside the
             // dialog, which kills arrow-key nav. Track, not the other button,
             // so repeated Enter doesn't start walking back the other way.
@@ -203,156 +203,157 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
                 (focused === prevBtn && prevBtn.disabled) ||
                 (focused === nextBtn && nextBtn.disabled)
             ) {
-                track.focus()
+                track.focus();
             }
             // Only active slide in the a11y tree, not every image at once.
             slideElements.forEach((slide, index) => {
-                if (index === currentIndex) slide.removeAttribute('aria-hidden')
-                else slide.setAttribute('aria-hidden', 'true')
-            })
-            loadAround(currentIndex)
-        }
+                if (index === currentIndex)
+                    slide.removeAttribute('aria-hidden');
+                else slide.setAttribute('aria-hidden', 'true');
+            });
+            loadAround(currentIndex);
+        };
 
         const syncFromScroll = () => {
-            if (!track.clientWidth) return
-            const rawIndex = track.scrollLeft / track.clientWidth
-            const index = Math.round(rawIndex)
+            if (!track.clientWidth) return;
+            const rawIndex = track.scrollLeft / track.clientWidth;
+            const index = Math.round(rawIndex);
             // A settled scroll sits near a slide boundary; a stale mid-flight
             // reading shouldn't stomp an index goTo() already set.
-            const isSettled = Math.abs(rawIndex - index) < 0.02
-            if (!isSettled) return
+            const isSettled = Math.abs(rawIndex - index) < 0.02;
+            if (!isSettled) return;
             if (scrollTarget !== null) {
-                if (index !== scrollTarget) return
-                scrollTarget = null
+                if (index !== scrollTarget) return;
+                scrollTarget = null;
             }
             if (
                 index !== currentIndex &&
                 index >= 0 &&
                 index < figures.length
             ) {
-                currentIndex = index
-                updateCaption()
+                currentIndex = index;
+                updateCaption();
             }
-        }
+        };
 
         const goTo = (index: number) => {
-            clearTimeout(scrollTimeout)
-            const clamped = Math.max(0, Math.min(index, figures.length - 1))
+            clearTimeout(scrollTimeout);
+            const clamped = Math.max(0, Math.min(index, figures.length - 1));
             // Update immediately -- don't wait on the debounced scroll sync.
             if (clamped !== currentIndex) {
-                currentIndex = clamped
-                updateCaption()
+                currentIndex = clamped;
+                updateCaption();
             }
             // Already there: no scroll event would ever clear the target.
             // Compared in slides, since scrollLeft can be fractional.
             const alreadyThere =
-                Math.abs(track.scrollLeft / track.clientWidth - clamped) < 0.02
-            scrollTarget = alreadyThere ? null : clamped
+                Math.abs(track.scrollLeft / track.clientWidth - clamped) < 0.02;
+            scrollTarget = alreadyThere ? null : clamped;
             track.scrollTo({
                 left: clamped * track.clientWidth,
                 behavior: prefersReducedMotion() ? 'instant' : 'smooth',
-            })
-        }
+            });
+        };
 
         const openLightbox = (index: number, trigger: HTMLElement) => {
-            currentIndex = index
-            lastTrigger = trigger
-            scrollTarget = null
+            currentIndex = index;
+            lastTrigger = trigger;
+            scrollTarget = null;
 
-            dialog.showModal()
+            dialog.showModal();
             // Always instant -- initial jump, not a navigation animation.
             track.scrollTo({
                 left: index * track.clientWidth,
                 behavior: 'instant',
-            })
-            updateCaption({ announceAlt: false })
-        }
+            });
+            updateCaption({ announceAlt: false });
+        };
 
         // Built once, up front -- same gallery every time. No src yet:
         // updateCaption() assigns it, not loading="lazy", whose margin varies.
         for (const { alt } of slides) {
-            const slide = document.createElement('div')
+            const slide = document.createElement('div');
             // Utilities, not the scoped <style>: script-built nodes lack its data-astro-cid.
             slide.className =
-                'lightbox-slide flex h-full w-full shrink-0 snap-center snap-always items-center justify-center'
-            const img = document.createElement('img')
-            img.decoding = 'async'
-            img.alt = alt
-            img.className = 'max-h-full max-w-full object-contain'
-            slide.appendChild(img)
-            track.appendChild(slide)
-            slideElements.push(slide)
-            slideImages.push(img)
+                'lightbox-slide flex h-full w-full shrink-0 snap-center snap-always items-center justify-center';
+            const img = document.createElement('img');
+            img.decoding = 'async';
+            img.alt = alt;
+            img.className = 'max-h-full max-w-full object-contain';
+            slide.appendChild(img);
+            track.appendChild(slide);
+            slideElements.push(slide);
+            slideImages.push(img);
         }
 
-        prevBtn.style.display = multiple ? '' : 'none'
-        nextBtn.style.display = multiple ? '' : 'none'
+        prevBtn.style.display = multiple ? '' : 'none';
+        nextBtn.style.display = multiple ? '' : 'none';
 
         figures.forEach((figure, index) => {
-            const img = figure.querySelector('img')
-            if (!img) return
-            img.classList.add('cursor-zoom-in')
-            img.tabIndex = 0
-            img.setAttribute('role', 'button')
-            img.setAttribute('aria-label', `Enlarge image: ${img.alt}`)
-            img.addEventListener('click', () => openLightbox(index, img))
+            const img = figure.querySelector('img');
+            if (!img) return;
+            img.classList.add('cursor-zoom-in');
+            img.tabIndex = 0;
+            img.setAttribute('role', 'button');
+            img.setAttribute('aria-label', `Enlarge image: ${img.alt}`);
+            img.addEventListener('click', () => openLightbox(index, img));
             img.addEventListener('keydown', (event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    openLightbox(index, img)
+                    event.preventDefault();
+                    openLightbox(index, img);
                 }
-            })
-        })
+            });
+        });
 
         track.addEventListener('scroll', () => {
             // A multi-slide scroll (End, a fling) passes slides before it settles.
             if (track.clientWidth) {
-                loadAround(Math.round(track.scrollLeft / track.clientWidth))
+                loadAround(Math.round(track.scrollLeft / track.clientWidth));
             }
-            clearTimeout(scrollTimeout)
-            scrollTimeout = setTimeout(syncFromScroll, 80)
-        })
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(syncFromScroll, 80);
+        });
         // Swipe has no known destination -- sync on scrollend; debounce
         // above is a fallback for browsers without it.
-        track.addEventListener('scrollend', syncFromScroll)
+        track.addEventListener('scrollend', syncFromScroll);
         // A swipe, wheel or key scroll takes over from goTo()'s scroll, so
         // wherever it settles is real. Mouse presses and non-scrolling keys
         // don't move the track, so they keep the guard.
         const releaseScrollTarget = () => {
-            scrollTarget = null
-        }
-        const scrollKeys = new Set(['Home', 'End', 'PageUp', 'PageDown', ' '])
+            scrollTarget = null;
+        };
+        const scrollKeys = new Set(['Home', 'End', 'PageUp', 'PageDown', ' ']);
         track.addEventListener('pointerdown', (event) => {
-            if (event.pointerType !== 'mouse') releaseScrollTarget()
-        })
-        track.addEventListener('wheel', releaseScrollTarget, { passive: true })
+            if (event.pointerType !== 'mouse') releaseScrollTarget();
+        });
+        track.addEventListener('wheel', releaseScrollTarget, { passive: true });
         track.addEventListener('keydown', (event) => {
-            if (scrollKeys.has(event.key)) releaseScrollTarget()
-        })
+            if (scrollKeys.has(event.key)) releaseScrollTarget();
+        });
 
-        prevBtn.addEventListener('click', () => goTo(currentIndex - 1))
-        nextBtn.addEventListener('click', () => goTo(currentIndex + 1))
-        closeBtn.addEventListener('click', () => dialog.close())
+        prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+        nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+        closeBtn.addEventListener('click', () => dialog.close());
 
         dialog.addEventListener('click', (event) => {
             // No exposed ::backdrop -- any click outside image/buttons dismisses.
-            const target = event.target as HTMLElement
-            if (!target.closest('button, img')) dialog.close()
-        })
+            const target = event.target as HTMLElement;
+            if (!target.closest('button, img')) dialog.close();
+        });
 
         dialog.addEventListener('keydown', (event) => {
-            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
             // Leave Alt/Cmd+Arrow history navigation alone.
-            if (event.altKey || event.metaKey || event.ctrlKey) return
+            if (event.altKey || event.metaKey || event.ctrlKey) return;
             // Stop a focused track's native scroll from racing goTo()'s own.
-            event.preventDefault()
-            goTo(currentIndex + (event.key === 'ArrowLeft' ? -1 : 1))
-        })
+            event.preventDefault();
+            goTo(currentIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+        });
 
         dialog.addEventListener('close', () => {
-            lastTrigger?.focus()
-        })
+            lastTrigger?.focus();
+        });
     }
 
-    document.addEventListener('astro:page-load', initLightbox)
+    document.addEventListener('astro:page-load', initLightbox);
 </script>

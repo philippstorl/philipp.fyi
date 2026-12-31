@@ -1,10 +1,10 @@
 ---
-import { socialLinks } from '@/data/social'
-import SocialIcon from '@/components/ui/SocialIcon.astro'
-import { SITE_NAME } from '@/data/site'
-import { NEW_TAB_SUFFIX } from '@/utils/a11y'
+import { socialLinks } from '@/data/social';
+import SocialIcon from '@/components/ui/SocialIcon.astro';
+import { SITE_NAME } from '@/data/site';
+import { NEW_TAB_SUFFIX } from '@/utils/a11y';
 
-const year = new Date().getFullYear()
+const year = new Date().getFullYear();
 ---
 
 <footer id="site-footer" class="border-t border-border">
@@ -24,7 +24,7 @@ const year = new Date().getFullYear()
 
         <ul class="flex items-center gap-2 print:flex-wrap">
             {socialLinks.map((link) => {
-                const isExternal = link.href.startsWith('http')
+                const isExternal = link.href.startsWith('http');
                 return <li class:list={[!isExternal && 'print:hidden']}>
                     <a
                         href={link.href}
@@ -39,7 +39,7 @@ const year = new Date().getFullYear()
                     >
                         <SocialIcon icon={link.icon} size={18} />
                     </a>
-                </li>
+                </li>;
             })}
         </ul>
     </div>

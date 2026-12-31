@@ -1,12 +1,12 @@
 ---
-import RecommendationCard from './RecommendationCard.astro'
-import { recommendations } from '@/data/recommendations'
-import SectionHeader from './SectionHeader.astro'
+import RecommendationCard from './RecommendationCard.astro';
+import { recommendations } from '@/data/recommendations';
+import SectionHeader from './SectionHeader.astro';
 
-const preview = recommendations.filter((r) => r.featured).slice(0, 6)
-const totalCount = recommendations.length
+const preview = recommendations.filter((r) => r.featured).slice(0, 6);
+const totalCount = recommendations.length;
 
-const headingId = 'recommendations-heading'
+const headingId = 'recommendations-heading';
 ---
 
 <section

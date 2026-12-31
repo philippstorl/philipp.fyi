@@ -1,16 +1,16 @@
-import { CURRENT_EMPLOYER } from '@/data/employer'
+import { CURRENT_EMPLOYER } from '@/data/employer';
 
 export interface CareerRole {
-    title: string
-    start: string
-    end?: string
-    highlights: string[]
-    caseStudies?: string[]
+    title: string;
+    start: string;
+    end?: string;
+    highlights: string[];
+    caseStudies?: string[];
 }
 
 export interface CareerEntry {
-    company: string
-    roles: CareerRole[]
+    company: string;
+    roles: CareerRole[];
 }
 
 export const career: CareerEntry[] = [
@@ -99,4 +99,4 @@ export const career: CareerEntry[] = [
             },
         ],
     },
-]
+];

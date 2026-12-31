@@ -1,12 +1,12 @@
-export type SocialIcon = 'github' | 'linkedin' | 'mail'
+export type SocialIcon = 'github' | 'linkedin' | 'mail';
 
-export const LINKEDIN_URL = 'https://www.linkedin.com/in/philipp-storl/'
-export const GITHUB_URL = 'https://github.com/philippstorl'
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/philipp-storl/';
+export const GITHUB_URL = 'https://github.com/philippstorl';
 
 export interface SocialLink {
-    label: string
-    href: string
-    icon: SocialIcon
+    label: string;
+    href: string;
+    icon: SocialIcon;
 }
 
 export const socialLinks: SocialLink[] = [
@@ -26,4 +26,4 @@ export const socialLinks: SocialLink[] = [
         href: '/contact/',
         icon: 'mail',
     },
-]
+];

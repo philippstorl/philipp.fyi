@@ -1,8 +1,8 @@
-import { defineConfig } from 'astro/config'
-import mdx from '@astrojs/mdx'
-import react from '@astrojs/react'
-import tailwindcss from '@tailwindcss/vite'
-import { sitemapWithoutNoindexPages } from './src/utils/sitemap.ts'
+import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
+import tailwindcss from '@tailwindcss/vite';
+import { sitemapWithoutNoindexPages } from './src/utils/sitemap.ts';
 
 export default defineConfig({
     site: 'https://philipp.fyi',
@@ -33,4 +33,4 @@ export default defineConfig({
                 file.endsWith('.js') ? false : undefined,
         },
     },
-})
+});

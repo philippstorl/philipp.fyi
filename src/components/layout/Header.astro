@@ -1,10 +1,10 @@
 ---
-import { navItems } from '@/data/navigation'
-import ThemeToggle from '@/components/ui/ThemeToggle.astro'
-import NavLink from '@/components/layout/NavLink.astro'
-import { getNavPathname } from '@/utils/nav-active'
+import { navItems } from '@/data/navigation';
+import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import NavLink from '@/components/layout/NavLink.astro';
+import { getNavPathname } from '@/utils/nav-active';
 
-const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
+const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern);
 ---
 
 {/* Sibling of #site-header, not a child -- nesting it would carry it into the header's own z-50 stacking context. */}
@@ -121,7 +121,7 @@ const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
 </header>
 
 <script>
-    import { getNavLinkAriaCurrent } from '@/utils/nav-active'
+    import { getNavLinkAriaCurrent } from '@/utils/nav-active';
 
     // Header is transition:persist'ed, so re-run on astro:page-load to
     // keep aria-current (which drives the active style) in sync with the URL.
@@ -129,11 +129,11 @@ const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
         const ariaCurrent = getNavLinkAriaCurrent(
             pathname,
             link.getAttribute('href') ?? '',
-        )
+        );
         if (ariaCurrent) {
-            link.setAttribute('aria-current', ariaCurrent)
+            link.setAttribute('aria-current', ariaCurrent);
         } else {
-            link.removeAttribute('aria-current')
+            link.removeAttribute('aria-current');
         }
     }
 
@@ -141,33 +141,33 @@ const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
         // Main is swapped on soft nav; a 404 keeps the requested URL.
         const pathname =
             document.getElementById('main-content')?.dataset.navPathname ??
-            window.location.pathname
+            window.location.pathname;
 
         document
             .querySelectorAll('#site-header a[data-nav-link]')
-            .forEach((link) => setLinkActive(link, pathname))
+            .forEach((link) => setLinkActive(link, pathname));
     }
 
-    updateActiveNav()
-    document.addEventListener('astro:page-load', updateActiveNav)
+    updateActiveNav();
+    document.addEventListener('astro:page-load', updateActiveNav);
 
     // The fragment scroll's target is fixed at swap time, so a late italic
     // face (blockquotes) reflowing above it lands the scroll off target.
-    let italicFont: Promise<boolean> | undefined
+    let italicFont: Promise<boolean> | undefined;
     const loadItalicFont = () =>
         (italicFont ??= document.fonts
             .load('italic 400 1em "Geist Variable"')
             .then(
                 () => true,
                 () => false,
-            ))
+            ));
 
     // Start the download before the click lands (focus precedes Enter).
     function loadItalicFontForHashLink(event: Event) {
-        if (event instanceof PointerEvent && event.button !== 0) return
+        if (event instanceof PointerEvent && event.button !== 0) return;
         const link =
             event.target instanceof Element &&
-            event.target.closest<HTMLAnchorElement>('a[href]')
+            event.target.closest<HTMLAnchorElement>('a[href]');
         if (
             link &&
             link.hash &&
@@ -175,70 +175,70 @@ const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
             link.origin === location.origin &&
             link.pathname !== location.pathname
         ) {
-            loadItalicFont()
+            loadItalicFont();
         }
     }
     document.addEventListener('pointerdown', loadItalicFontForHashLink, {
         capture: true,
         passive: true,
-    })
-    document.addEventListener('focusin', loadItalicFontForHashLink)
+    });
+    document.addEventListener('focusin', loadItalicFontForHashLink);
 
-    let pendingRescroll: AbortController | undefined
+    let pendingRescroll: AbortController | undefined;
 
     // If the cap expired first, redo the fragment scroll once the font is in,
     // unless the visitor has interacted (or navigated) since.
     function rescrollWhenFontLoads(to: URL, font: Promise<boolean>) {
-        pendingRescroll?.abort()
-        const controller = new AbortController()
-        pendingRescroll = controller
+        pendingRescroll?.abort();
+        const controller = new AbortController();
+        pendingRescroll = controller;
         for (const type of ['wheel', 'keydown', 'pointerdown']) {
             window.addEventListener(type, () => controller.abort(), {
                 capture: true,
                 passive: true,
                 signal: controller.signal,
-            })
+            });
         }
         font.then((loaded) => {
-            if (controller.signal.aborted) return
-            controller.abort()
-            if (!loaded) return
+            if (controller.signal.aborted) return;
+            controller.abort();
+            if (!loaded) return;
             const reduceMotion = window.matchMedia(
                 '(prefers-reduced-motion: reduce)',
-            ).matches
+            ).matches;
             document.getElementById(to.hash.slice(1))?.scrollIntoView({
                 behavior: reduceMotion ? 'instant' : 'smooth',
-            })
-        })
+            });
+        });
     }
 
     document.addEventListener('astro:before-preparation', (event) => {
-        pendingRescroll?.abort()
-        if (!event.to.hash) return
-        const { loader: load, to, signal } = event
+        pendingRescroll?.abort();
+        if (!event.to.hash) return;
+        const { loader: load, to, signal } = event;
         // Back/Forward restores a saved position instead of the fragment.
-        const rescroll = event.navigationType !== 'traverse'
+        const rescroll = event.navigationType !== 'traverse';
         event.loader = async () => {
-            const font = loadItalicFont()
+            const font = loadItalicFont();
             // Capped so a stalled font can't hold the old page on screen.
             const fontTimedOut = Promise.race([
                 font.then(() => false),
                 new Promise<boolean>((resolve) =>
                     setTimeout(resolve, 1000, true),
                 ),
-            ])
-            await Promise.all([load(), fontTimedOut])
+            ]);
+            await Promise.all([load(), fontTimedOut]);
             if (rescroll && !signal.aborted && (await fontTimedOut)) {
-                rescrollWhenFontLoads(to, font)
+                rescrollWhenFontLoads(to, font);
             }
-        }
-    })
+        };
+    });
 
-    const toggle = document.getElementById('nav-toggle')
-    const nav = document.getElementById('mobile-nav')
-    const backdrop = document.getElementById('mobile-nav-backdrop')
-    const iconMenu = document.getElementById('icon-menu')
-    const iconClose = document.getElementById('icon-close')
+    const toggle = document.getElementById('nav-toggle');
+    const nav = document.getElementById('mobile-nav');
+    const backdrop = document.getElementById('mobile-nav-backdrop');
+    const iconMenu = document.getElementById('icon-menu');
+    const iconClose = document.getElementById('icon-close');
 
     // Looked up fresh each time -- unlike <header>, these aren't
     // transition:persist'ed, so a soft nav swaps in new nodes. Skip link
@@ -246,118 +246,121 @@ const pathname = getNavPathname(Astro.url.pathname, Astro.routePattern)
     function getBackgroundRegions() {
         return ['skip-link', 'main-content', 'site-footer']
             .map((id) => document.getElementById(id))
-            .filter((el) => el !== null)
+            .filter((el) => el !== null);
     }
 
     // Not in TypeScript's DOM lib yet, and not every browser has it.
-    type MenuCloseWatcher = { onclose: (() => void) | null; destroy(): void }
+    type MenuCloseWatcher = { onclose: (() => void) | null; destroy(): void };
     const CloseWatcherCtor = (
         window as { CloseWatcher?: new () => MenuCloseWatcher }
-    ).CloseWatcher
-    let menuWatcher: MenuCloseWatcher | null = null
+    ).CloseWatcher;
+    let menuWatcher: MenuCloseWatcher | null = null;
 
     function openMenu() {
         // Android Back is a close request: close the menu, not the page.
         if (CloseWatcherCtor) {
-            menuWatcher = new CloseWatcherCtor()
-            menuWatcher.onclose = () => closeMenu({ focusToggle: true })
+            menuWatcher = new CloseWatcherCtor();
+            menuWatcher.onclose = () => closeMenu({ focusToggle: true });
         }
-        nav?.classList.remove('hidden')
-        backdrop?.classList.remove('hidden')
-        toggle?.setAttribute('aria-expanded', 'true')
-        iconMenu?.classList.add('hidden')
-        iconClose?.classList.remove('hidden')
+        nav?.classList.remove('hidden');
+        backdrop?.classList.remove('hidden');
+        toggle?.setAttribute('aria-expanded', 'true');
+        iconMenu?.classList.add('hidden');
+        iconClose?.classList.remove('hidden');
         // Keep Tab from reaching background content while the overlay is open.
-        getBackgroundRegions().forEach((el) => el.setAttribute('inert', ''))
+        getBackgroundRegions().forEach((el) => el.setAttribute('inert', ''));
     }
 
     function closeMenu({ focusToggle = false } = {}) {
         // Every close path ends here, so no watcher outlives the menu.
-        menuWatcher?.destroy()
-        menuWatcher = null
-        nav?.classList.add('hidden')
-        backdrop?.classList.add('hidden')
-        toggle?.setAttribute('aria-expanded', 'false')
-        iconMenu?.classList.remove('hidden')
-        iconClose?.classList.add('hidden')
-        getBackgroundRegions().forEach((el) => el.removeAttribute('inert'))
+        menuWatcher?.destroy();
+        menuWatcher = null;
+        nav?.classList.add('hidden');
+        backdrop?.classList.add('hidden');
+        toggle?.setAttribute('aria-expanded', 'false');
+        iconMenu?.classList.remove('hidden');
+        iconClose?.classList.add('hidden');
+        getBackgroundRegions().forEach((el) => el.removeAttribute('inert'));
         // The sticky toggle is always on screen, so never scroll to it.
-        if (focusToggle) toggle?.focus({ preventScroll: true })
+        if (focusToggle) toggle?.focus({ preventScroll: true });
     }
 
     // Computed display, not the hidden class -- nav also has md:hidden.
     function isMenuOpen() {
-        return !!nav && getComputedStyle(nav).display !== 'none'
+        return !!nav && getComputedStyle(nav).display !== 'none';
     }
 
     toggle?.addEventListener('click', () => {
-        if (isMenuOpen()) closeMenu()
-        else openMenu()
-    })
+        if (isMenuOpen()) closeMenu();
+        else openMenu();
+    });
 
     nav?.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => closeMenu())
-    })
+        link.addEventListener('click', () => closeMenu());
+    });
 
     // A swap not started from a nav link (e.g. browser Back) would leave the
     // persisted menu open over fresh, non-inert background nodes.
     document.addEventListener('astro:after-swap', () => {
-        if (isMenuOpen()) closeMenu()
-    })
+        if (isMenuOpen()) closeMenu();
+    });
 
     // APG disclosure pattern: Escape closes and refocuses the toggle;
     // an outside click closes without stealing focus.
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && isMenuOpen()) {
-            closeMenu({ focusToggle: true })
+            closeMenu({ focusToggle: true });
         }
-    })
+    });
 
     document.addEventListener('click', (event) => {
-        if (!isMenuOpen()) return
-        const target = event.target as Node
+        if (!isMenuOpen()) return;
+        const target = event.target as Node;
         if (!nav?.contains(target) && !toggle?.contains(target)) {
-            closeMenu()
+            closeMenu();
         }
-    })
+    });
 
     // Matches #header-theme-toggle's hidden classes (issue #748).
     const themeToggleInMenu = window.matchMedia(
         '(width < 20rem), (360px <= width < 21.75rem)',
-    )
-    const headerThemeSlot = document.getElementById('header-theme-toggle')
-    const menuThemeSlot = document.getElementById('mobile-nav-theme-toggle')
-    const themeToggleGroup = document.querySelector('[data-theme-toggle]')
+    );
+    const headerThemeSlot = document.getElementById('header-theme-toggle');
+    const menuThemeSlot = document.getElementById('mobile-nav-theme-toggle');
+    const themeToggleGroup = document.querySelector('[data-theme-toggle]');
     function placeThemeToggle() {
-        const slot = themeToggleInMenu.matches ? menuThemeSlot : headerThemeSlot
+        const slot = themeToggleInMenu.matches
+            ? menuThemeSlot
+            : headerThemeSlot;
         if (
             !themeToggleGroup ||
             !slot ||
             themeToggleGroup.parentElement === slot
         ) {
-            return
+            return;
         }
         // Moving a node drops its focus; keep it on the button, or on the
         // menu button if the button just went into the closed menu.
-        const focused = document.activeElement
+        const focused = document.activeElement;
         const hadFocus =
-            focused instanceof HTMLElement && themeToggleGroup.contains(focused)
-        slot.append(themeToggleGroup)
-        if (!hadFocus) return
-        const visible = slot === headerThemeSlot || isMenuOpen()
-        ;(visible ? focused : toggle)?.focus({ preventScroll: true })
+            focused instanceof HTMLElement &&
+            themeToggleGroup.contains(focused);
+        slot.append(themeToggleGroup);
+        if (!hadFocus) return;
+        const visible = slot === headerThemeSlot || isMenuOpen();
+        (visible ? focused : toggle)?.focus({ preventScroll: true });
     }
-    placeThemeToggle()
+    placeThemeToggle();
     // The hidden classes only cover the time before this script. Left on, a
     // resize can hide the slot, blurring a focused button, before 'change'.
-    headerThemeSlot?.removeAttribute('class')
-    themeToggleInMenu.addEventListener('change', placeThemeToggle)
+    headerThemeSlot?.removeAttribute('class');
+    themeToggleInMenu.addEventListener('change', placeThemeToggle);
 
     // inert has no media-query fallback -- close the menu once the
     // viewport crosses md so main/footer can't stay stranded inert.
     window
         .matchMedia('(min-width: 48rem)')
         .addEventListener('change', (event) => {
-            if (event.matches) closeMenu()
-        })
+            if (event.matches) closeMenu();
+        });
 </script>

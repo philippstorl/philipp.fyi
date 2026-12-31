@@ -1,33 +1,35 @@
-import fs from 'fs/promises'
-import path from 'path'
-import { dist, listDistFiles } from './dist-files.mjs'
+import fs from 'fs/promises';
+import path from 'path';
+import { dist, listDistFiles } from './dist-files.mjs';
 
 // An inline <script type="module"> makes ClientRouter inject a
 // <script src="data:..."> barrier on soft navigation, which script-src
 // (no data:) blocks. Runs against dist/.
 
-const files = await listDistFiles()
+const files = await listDistFiles();
 
-const htmlFiles = files.filter((f) => f.endsWith('.html'))
+const htmlFiles = files.filter((f) => f.endsWith('.html'));
 if (htmlFiles.length === 0) {
-    console.error('No HTML files found in dist/. Is the build output complete?')
-    process.exit(1)
+    console.error(
+        'No HTML files found in dist/. Is the build output complete?',
+    );
+    process.exit(1);
 }
 
 // Mirrors runScripts()'s own test: type exactly "module", no src attribute.
 // Quote-aware, so a `>` inside an attribute value doesn't end the tag early.
-const scriptPattern = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi
-const problems = []
-let moduleCount = 0
+const scriptPattern = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+const problems = [];
+let moduleCount = 0;
 
 for (const file of htmlFiles) {
-    const html = await fs.readFile(file, 'utf8')
+    const html = await fs.readFile(file, 'utf8');
     for (const [tag, attrs = ''] of html.matchAll(scriptPattern)) {
         if (!/(?:^|\s)type\s*=\s*["']?module["'\s/>]/i.test(`${attrs}>`))
-            continue
-        moduleCount++
+            continue;
+        moduleCount++;
         if (!/(?:^|\s)src\s*=/i.test(attrs)) {
-            problems.push(`${path.relative(dist, file)}: ${tag}`)
+            problems.push(`${path.relative(dist, file)}: ${tag}`);
         }
     }
 }
@@ -35,18 +37,18 @@ for (const file of htmlFiles) {
 if (moduleCount === 0) {
     console.error(
         'No module scripts found in dist/. Is the build output complete?',
-    )
-    process.exit(1)
+    );
+    process.exit(1);
 }
 
 if (problems.length > 0) {
     console.error(
         'Inline module scripts (see vite.build.assetsInlineLimit in astro.config.mjs):',
-    )
-    for (const problem of problems) console.error(`  ${problem}`)
-    process.exit(1)
+    );
+    for (const problem of problems) console.error(`  ${problem}`);
+    process.exit(1);
 }
 
 console.log(
     `Inline module script check passed (${moduleCount} module scripts, all external).`,
-)
+);

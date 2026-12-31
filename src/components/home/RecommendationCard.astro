@@ -1,14 +1,14 @@
 ---
-import type { Recommendation } from '@/data/recommendations'
-import InitialsAvatar from '@/components/ui/InitialsAvatar.astro'
+import type { Recommendation } from '@/data/recommendations';
+import InitialsAvatar from '@/components/ui/InitialsAvatar.astro';
 
 interface Props {
-    recommendation: Recommendation
+    recommendation: Recommendation;
 }
 
-const { recommendation } = Astro.props
-const { slug, name, title, quote } = recommendation
-const href = `/recommendations/#${slug}`
+const { recommendation } = Astro.props;
+const { slug, name, title, quote } = recommendation;
+const href = `/recommendations/#${slug}`;
 ---
 
 {/* Card uses the stretched-link pattern — see WorkCard.astro for the rationale. */}

@@ -1,35 +1,35 @@
 ---
-import { ClientRouter } from 'astro:transitions'
-import '../styles/global.css'
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
 // Geist renders both the hero LCP <h1> and its subheading/nav/badge --
 // one variable-weight file covers every above-the-fold weight, only
 // @import-discovered otherwise.
-import geistWoff2Url from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
-import jetbrainsMonoWoff2Url from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url'
-import { STATIC_PAGES, ogImagePath } from '@/data/static-pages'
-import { SITE_NAME, getDefaultDescription } from '@/data/site'
-import { JOB_TITLE } from '@/data/hero'
-import { toAbsoluteUrl } from '@/utils/url'
-import { getPublishedEntries } from '@/utils/collections'
-import ScrollReveal from '@/components/layout/ScrollReveal.astro'
+import geistWoff2Url from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import jetbrainsMonoWoff2Url from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url';
+import { STATIC_PAGES, ogImagePath } from '@/data/static-pages';
+import { SITE_NAME, getDefaultDescription } from '@/data/site';
+import { JOB_TITLE } from '@/data/hero';
+import { toAbsoluteUrl } from '@/utils/url';
+import { getPublishedEntries } from '@/utils/collections';
+import ScrollReveal from '@/components/layout/ScrollReveal.astro';
 
 interface Props {
     /** Page title — shown as "Title | Philipp Storl"; omit for home ("Philipp Storl | <job title>") */
-    title?: string
-    description?: string
-    ogImage?: string
-    ogType?: 'website' | 'article'
+    title?: string;
+    description?: string;
+    ogImage?: string;
+    ogType?: 'website' | 'article';
     /** ISO 8601 date/datetime; only rendered when ogType is 'article'. */
-    articlePublishedTime?: string
+    articlePublishedTime?: string;
     /** Set to 'noindex' to render <meta name="robots">; omit for the default indexable behavior. */
-    robots?: 'noindex'
+    robots?: 'noindex';
     /** False skips the canonical <link> -- for a page with no single resolvable URL (e.g. /404). */
-    canonical?: boolean
+    canonical?: boolean;
     /** Preload JetBrains Mono -- only for pages with `font-mono` text above the fold. */
-    preloadMonoFont?: boolean
+    preloadMonoFont?: boolean;
 }
 
-const HOME_OG_IMAGE = ogImagePath('home')
+const HOME_OG_IMAGE = ogImagePath('home');
 
 const {
     title,
@@ -40,20 +40,20 @@ const {
     robots,
     canonical = true,
     preloadMonoFont = false,
-} = Astro.props
+} = Astro.props;
 
 // Don't advertise the feed while it's empty (issue #392).
-const hasPublishedPosts = (await getPublishedEntries('blog')).length > 0
+const hasPublishedPosts = (await getPublishedEntries('blog')).length > 0;
 const fullTitle = title
     ? `${title} | ${SITE_NAME}`
-    : `${SITE_NAME} | ${JOB_TITLE}`
-const canonicalURL = toAbsoluteUrl(Astro.url.pathname, Astro.site)
-const ogImageURL = toAbsoluteUrl(ogImage, Astro.site)
+    : `${SITE_NAME} | ${JOB_TITLE}`;
+const canonicalURL = toAbsoluteUrl(Astro.url.pathname, Astro.site);
+const ogImageURL = toAbsoluteUrl(ogImage, Astro.site);
 // Each OG card's headline is its page title (see static-pages.ts); home's isn't.
 const ogImageAlt =
     ogImage === HOME_OG_IMAGE
         ? `${SITE_NAME}: ${STATIC_PAGES.home.title}`
-        : (title ?? SITE_NAME)
+        : (title ?? SITE_NAME);
 ---
 
 <!doctype html>
@@ -136,11 +136,11 @@ const ogImageAlt =
         {/* Runs before paint to prevent a flash. Reapplied on astro:after-swap
             since ClientRouter replaces <html>'s class with static markup. */}
         <script is:inline>
-            ;(function () {
+            (function () {
                 function applyStoredTheme() {
-                    let stored = null
+                    let stored = null;
                     try {
-                        stored = localStorage.getItem('theme')
+                        stored = localStorage.getItem('theme');
                         // Anything but light/dark (e.g. a leftover 'system')
                         // means "follow the OS", same as ThemeToggle.
                         if (
@@ -148,38 +148,38 @@ const ogImageAlt =
                             stored !== 'light' &&
                             stored !== 'dark'
                         ) {
-                            localStorage.removeItem('theme')
+                            localStorage.removeItem('theme');
                         }
                     } catch {
                         // Storage blocked: fall back to the OS preference.
                     }
                     const prefersDark = window.matchMedia(
                         '(prefers-color-scheme: dark)',
-                    ).matches
+                    ).matches;
                     document.documentElement.classList.toggle(
                         'dark',
                         stored === 'dark' ||
                             (stored !== 'light' && prefersDark),
-                    )
+                    );
                     // Keep in sync with ThemeToggle's syncThemeColor (#507).
                     document
                         .querySelectorAll('meta[name="theme-color"]')
                         .forEach(function (meta) {
                             if (!meta.hasAttribute('data-media')) {
-                                meta.dataset.media = meta.media
+                                meta.dataset.media = meta.media;
                             }
-                            const original = meta.dataset.media
+                            const original = meta.dataset.media;
                             meta.media =
                                 stored !== 'light' && stored !== 'dark'
                                     ? original
                                     : meta.dataset.scheme === stored
                                       ? 'all'
-                                      : 'not all'
-                        })
+                                      : 'not all';
+                        });
                 }
-                applyStoredTheme()
-                document.addEventListener('astro:after-swap', applyStoredTheme)
-            })()
+                applyStoredTheme();
+                document.addEventListener('astro:after-swap', applyStoredTheme);
+            })();
         </script>
     </head>
 

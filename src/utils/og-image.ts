@@ -1,43 +1,46 @@
-import satori, { type Font } from 'satori'
-import sharp from 'sharp'
-import { readFileSync, readdirSync } from 'node:fs'
-import { resolve } from 'node:path'
-import type { ReactNode } from 'react'
-import { SITE_NAME } from '@/data/site'
-import { CATEGORY_HEX_COLORS, type WorkCategory } from '@/utils/category-colors'
+import satori, { type Font } from 'satori';
+import sharp from 'sharp';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { ReactNode } from 'react';
+import { SITE_NAME } from '@/data/site';
+import {
+    CATEGORY_HEX_COLORS,
+    type WorkCategory,
+} from '@/utils/category-colors';
 
 // Satori's JSX-equivalent input tree (no JSX in this file). Not `SatoriNode`
 // -- Satori already uses that name for its rendered *output* shape.
 interface SatoriTemplateNode {
-    type: string
-    props: Record<string, unknown>
+    type: string;
+    props: Record<string, unknown>;
 }
 
-let fontCache: Font[] | null = null
+let fontCache: Font[] | null = null;
 
 function nodeBufferToArrayBuffer(buf: Buffer): ArrayBuffer {
     return buf.buffer.slice(
         buf.byteOffset,
         buf.byteOffset + buf.byteLength,
-    ) as ArrayBuffer
+    ) as ArrayBuffer;
 }
 
 function findFontFile(dir: string, matcher: (name: string) => boolean): string {
-    const files = readdirSync(dir)
-    const match = files.find(matcher)
+    const files = readdirSync(dir);
+    const match = files.find(matcher);
     if (!match)
         throw new Error(
             `Font file not found in ${dir}. Files: ${files.join(', ')}`,
-        )
-    return resolve(dir, match)
+        );
+    return resolve(dir, match);
 }
 
 function loadFonts(): Font[] {
-    if (fontCache) return fontCache
+    if (fontCache) return fontCache;
 
     // Satori can't read WOFF2; the variable font package only ships WOFF2,
     // so the static weights come from the non-variable @fontsource/geist.
-    const geistDir = resolve('./node_modules/@fontsource/geist/files')
+    const geistDir = resolve('./node_modules/@fontsource/geist/files');
     const readWoff = (subset: string): ArrayBuffer =>
         nodeBufferToArrayBuffer(
             readFileSync(
@@ -47,7 +50,7 @@ function loadFonts(): Font[] {
                         f.includes(`-${subset}-normal`) && f.endsWith('.woff'),
                 ),
             ),
-        )
+        );
 
     fontCache = [
         {
@@ -76,13 +79,13 @@ function loadFonts(): Font[] {
             weight: 700,
             style: 'normal',
         },
-    ]
-    return fontCache
+    ];
+    return fontCache;
 }
 
 const graphemeSegmenter = new Intl.Segmenter(undefined, {
     granularity: 'grapheme',
-})
+});
 
 // "👍🏽 (U+1F44D U+1F3FD)": code points make invisible/combining marks findable.
 function describeGrapheme(grapheme: string): string {
@@ -91,8 +94,8 @@ function describeGrapheme(grapheme: string): string {
         // Array.from(string) only yields non-empty code points.
         (cp) =>
             `U+${cp.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`,
-    )
-    return `${grapheme} (${codePoints.join(' ')})`
+    );
+    return `${grapheme} (${codePoints.join(' ')})`;
 }
 
 // Hex copies of global.css's light tokens (Satori can't read CSS variables);
@@ -103,17 +106,17 @@ const colors = {
     muted: '#55524E',
     accent: '#7E2C86',
     border: '#DDDAD6',
-}
+};
 
 // Footer domain, from astro.config.mjs's `site`.
-const SITE_HOST = new URL(import.meta.env.SITE).host
+const SITE_HOST = new URL(import.meta.env.SITE).host;
 
-const OG_WIDTH = 1200
-const OG_HEIGHT = 630
+const OG_WIDTH = 1200;
+const OG_HEIGHT = 630;
 
 // Same 16:10 ratio as WorkCard's cover -- a 1:1 crop looked broken.
-const COVER_PANEL_WIDTH = 480
-const COVER_PANEL_HEIGHT = 300
+const COVER_PANEL_WIDTH = 480;
+const COVER_PANEL_HEIGHT = 300;
 
 async function buildCoverImageDataUri(coverImagePath: string): Promise<string> {
     // Top crop -- nav/hero is the recognizable part of a full-page screenshot.
@@ -123,8 +126,8 @@ async function buildCoverImageDataUri(coverImagePath: string): Promise<string> {
             position: 'top',
         })
         .png()
-        .toBuffer()
-    return `data:image/png;base64,${cropped.toString('base64')}`
+        .toBuffer();
+    return `data:image/png;base64,${cropped.toString('base64')}`;
 }
 
 const labelBaseStyle = {
@@ -132,12 +135,12 @@ const labelBaseStyle = {
     fontFamily: 'Geist',
     marginBottom: '20px',
     letterSpacing: '-0.01em',
-}
+};
 
 // Mirrors WorkCard/CategoryBadge's pill -- borderRadius 9999 + 6px/16px
 // padding are rounded-full/px-2.5 py-0.5, scaled up for OG size.
 function buildCategoryBadgeNode(category: WorkCategory): SatoriTemplateNode {
-    const { text, border } = CATEGORY_HEX_COLORS[category]
+    const { text, border } = CATEGORY_HEX_COLORS[category];
     return {
         type: 'div',
         props: {
@@ -156,7 +159,7 @@ function buildCategoryBadgeNode(category: WorkCategory): SatoriTemplateNode {
             },
             children: category,
         },
-    }
+    };
 }
 
 // Plain-text top label used when there's no category badge.
@@ -167,7 +170,7 @@ function buildPlainLabelNode(label: string): SatoriTemplateNode {
             style: { ...labelBaseStyle, color: colors.accent },
             children: label,
         },
-    }
+    };
 }
 
 function buildTemplate(
@@ -187,13 +190,13 @@ function buildTemplate(
           ? 72
           : title.length < 75
             ? 58
-            : 46
+            : 46;
 
     const labelNode = category
         ? buildCategoryBadgeNode(category)
         : label
           ? buildPlainLabelNode(label)
-          : { type: 'div', props: { style: { height: '40px' } } }
+          : { type: 'div', props: { style: { height: '40px' } } };
 
     return {
         type: 'div',
@@ -300,7 +303,7 @@ function buildTemplate(
                 },
             ].filter(Boolean),
         },
-    }
+    };
 }
 
 export async function generateOgImage(
@@ -311,9 +314,9 @@ export async function generateOgImage(
 ): Promise<Response> {
     const coverImageDataUri = coverImagePath
         ? await buildCoverImageDataUri(coverImagePath)
-        : undefined
+        : undefined;
 
-    const missingGraphemes = new Set<string>()
+    const missingGraphemes = new Set<string>();
     const svg = await satori(
         // satori() wants a real ReactNode; this file's plain {type,props}
         // objects work anyway -- Satori accepts the shape at runtime.
@@ -333,22 +336,22 @@ export async function generateOgImage(
                 for (const { segment: grapheme } of graphemeSegmenter.segment(
                     segment,
                 ))
-                    missingGraphemes.add(grapheme)
-                return []
+                    missingGraphemes.add(grapheme);
+                return [];
             },
         },
-    )
+    );
 
     // Covers the whole card (title, label, badge, footer), not just the title.
     if (missingGraphemes.size > 0) {
         console.warn(
             `[og-image] OG card for "${title}": no OG font has ${[...missingGraphemes].map(describeGrapheme).join(', ')}, so it draws them as empty boxes.`,
-        )
+        );
     }
 
-    const png = await sharp(Buffer.from(svg)).png().toBuffer()
+    const png = await sharp(Buffer.from(svg)).png().toBuffer();
 
     return new Response(new Uint8Array(png), {
         headers: { 'Content-Type': 'image/png' },
-    })
+    });
 }

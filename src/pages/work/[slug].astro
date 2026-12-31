@@ -1,27 +1,27 @@
 ---
-import { render } from 'astro:content'
-import BaseLayout from '@/layouts/BaseLayout.astro'
-import Header from '@/components/layout/Header.astro'
-import Main from '@/components/layout/Main.astro'
-import Footer from '@/components/layout/Footer.astro'
-import CaseStudyLayout from '@/components/work/CaseStudyLayout.astro'
-import { getPublishedEntries } from '@/utils/collections'
-import { stripContentExtension } from '@/utils/slug'
-import { extractSchemaYear } from '@/utils/schema'
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/layout/Header.astro';
+import Main from '@/components/layout/Main.astro';
+import Footer from '@/components/layout/Footer.astro';
+import CaseStudyLayout from '@/components/work/CaseStudyLayout.astro';
+import { getPublishedEntries } from '@/utils/collections';
+import { stripContentExtension } from '@/utils/slug';
+import { extractSchemaYear } from '@/utils/schema';
 
 export async function getStaticPaths() {
-    const entries = await getPublishedEntries('work')
+    const entries = await getPublishedEntries('work');
     return entries.map((entry) => ({
         params: { slug: stripContentExtension(entry.id) },
         props: { entry },
-    }))
+    }));
 }
 
-const { entry } = Astro.props
-const { Content } = await render(entry)
-const { title, description, category, company, role, tags, year } = entry.data
-const slug = stripContentExtension(entry.id)
-const ogImage = `/og/work/${slug}.png`
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, category, company, role, tags, year } = entry.data;
+const slug = stripContentExtension(entry.id);
+const ogImage = `/og/work/${slug}.png`;
 ---
 
 <BaseLayout

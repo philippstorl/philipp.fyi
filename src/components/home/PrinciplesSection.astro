@@ -1,18 +1,18 @@
 ---
-import { getCollection } from 'astro:content'
-import PrincipleCard from './PrincipleCard.astro'
-import SectionHeader from './SectionHeader.astro'
+import { getCollection } from 'astro:content';
+import PrincipleCard from './PrincipleCard.astro';
+import SectionHeader from './SectionHeader.astro';
 
 // Sort by entry.id — the filename prefix (01-, 02-, …) determines order.
 // To reorder: rename the file. No frontmatter to touch.
 const all = (await getCollection('principles')).sort((a, b) =>
     a.id.localeCompare(b.id),
-)
+);
 
-const preview = all.slice(0, 6)
-const totalCount = all.length
+const preview = all.slice(0, 6);
+const totalCount = all.length;
 
-const headingId = 'principles-heading'
+const headingId = 'principles-heading';
 ---
 
 <section

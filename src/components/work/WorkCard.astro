@@ -1,20 +1,20 @@
 ---
-import type { CollectionEntry } from 'astro:content'
-import { Image } from 'astro:assets'
-import { ArrowRight } from 'lucide-react'
-import CategoryBadge from '@/components/ui/CategoryBadge.astro'
-import { workCardCoverSizing } from '@/utils/content-image-sizing'
-import { stripContentExtension } from '@/utils/slug'
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import { ArrowRight } from 'lucide-react';
+import CategoryBadge from '@/components/ui/CategoryBadge.astro';
+import { workCardCoverSizing } from '@/utils/content-image-sizing';
+import { stripContentExtension } from '@/utils/slug';
 
 interface Props {
-    entry: CollectionEntry<'work'>
-    showCover?: boolean
+    entry: CollectionEntry<'work'>;
+    showCover?: boolean;
     /** Eagerly loads the cover at high priority; every other card stays lazy. */
-    priority?: boolean
+    priority?: boolean;
     /** h3 under a page's own h2 (homepage); h2 when the grid renders directly under an h1 (/work/). */
-    headingLevel?: 'h2' | 'h3'
+    headingLevel?: 'h2' | 'h3';
     /** Set by WorkGrid on the wide, full-row card; only bumps the title size. */
-    featured?: boolean
+    featured?: boolean;
 }
 
 const {
@@ -23,12 +23,12 @@ const {
     priority = false,
     headingLevel = 'h3',
     featured = false,
-} = Astro.props
+} = Astro.props;
 const { title, description, category, company, tags, year, coverImage } =
-    entry.data
-const href = `/work/${stripContentExtension(entry.id)}/`
-const HeadingTag = headingLevel
-const { sizes, widths } = workCardCoverSizing()
+    entry.data;
+const href = `/work/${stripContentExtension(entry.id)}/`;
+const HeadingTag = headingLevel;
+const { sizes, widths } = workCardCoverSizing();
 ---
 
 {/* Stretched-link: <a> wraps the title; after:inset-0 extends the click
