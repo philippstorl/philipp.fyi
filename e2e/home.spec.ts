@@ -5,6 +5,7 @@ import { hero } from '../src/data/hero';
 import { SITE_NAME } from '../src/data/site';
 import { GITHUB_URL, LINKEDIN_URL } from '../src/data/social';
 import { caseStudyCompany, companyMetaPattern } from './helpers/case-studies';
+import { openMobileNavIfPresent } from './helpers/mobile-nav';
 
 test.describe('Home page', () => {
     test('has correct title and headline', async ({ page }) => {
@@ -278,8 +279,7 @@ test.describe('Home page', () => {
             }
 
             // Last: opening the mobile nav makes the rest of the page inert.
-            const toggle = page.locator('#nav-toggle');
-            if (await toggle.isVisible()) await toggle.click();
+            await openMobileNavIfPresent(page);
             const navLink = page
                 .locator('#site-header a[data-nav-link]')
                 .filter({ visible: true })

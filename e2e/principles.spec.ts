@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { expectMainLinkOpens } from './helpers/links';
 
 test.describe('Principles page', () => {
     test('shows all principles', async ({ page }) => {
@@ -61,25 +62,8 @@ test.describe('Principles page', () => {
     });
 
     test('links to About, Work, and Recommendations', async ({ page }) => {
-        await page.goto('/principles/');
-
-        const aboutLink = page.locator('main a[href="/about/"]');
-        await expect(aboutLink).toBeVisible();
-        await aboutLink.click();
-        await expect(page).toHaveURL('/about/');
-
-        await page.goto('/principles/');
-        const workLink = page.locator('main a[href="/work/"]');
-        await expect(workLink).toBeVisible();
-        await workLink.click();
-        await expect(page).toHaveURL('/work/');
-
-        await page.goto('/principles/');
-        const recommendationsLink = page.locator(
-            'main a[href="/recommendations/"]',
-        );
-        await expect(recommendationsLink).toBeVisible();
-        await recommendationsLink.click();
-        await expect(page).toHaveURL('/recommendations/');
+        await expectMainLinkOpens(page, '/principles/', '/about/');
+        await expectMainLinkOpens(page, '/principles/', '/work/');
+        await expectMainLinkOpens(page, '/principles/', '/recommendations/');
     });
 });

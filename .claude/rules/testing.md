@@ -24,6 +24,7 @@ paths:
 
 ## Writing tests
 
+- Repeated steps live in `e2e/helpers/`: opening the mobile nav, clicking a nav link, waiting for the contact form to hydrate.
 - Test client-side navigation by clicking. `page.goto()` hides `transition:persist` and one-time-script bugs.
 - For links near the bottom of the page, assert `href` instead of clicking. Astro's dev toolbar covers them on mobile.
 - CSP, headers and the sitemap don't exist in dev. The `check:*` scripts cover them on a build.
