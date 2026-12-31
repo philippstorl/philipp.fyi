@@ -54,6 +54,58 @@ test.describe('Navigation', () => {
         await expect(header.getByText('Philipp Storl')).toBeVisible()
     })
 
+    test('floating header bar stays readable, opaque on request and click-through in its gutter (issue #765)', async ({
+        page,
+    }, testInfo) => {
+        test.skip(testInfo.project.name !== 'chromium', 'desktop gutter')
+        await page.setViewportSize({ width: 1280, height: 800 })
+        await page.goto('/about/')
+        // Computed color-mix() serializes as oklab()/color()/rgba(), alpha last.
+        const barAlpha = () =>
+            page.locator('#site-header > div').evaluate((el) => {
+                const color = getComputedStyle(el).backgroundColor
+                const alpha =
+                    color.match(/\/\s*([\d.]+)\)$/) ??
+                    color.match(/^rgba\(.*,\s*([\d.]+)\)$/)
+                return alpha?.[1] === undefined ? 1 : parseFloat(alpha[1])
+            })
+
+        // Below /90 the muted nav links drop under 4.5:1 over dark content.
+        expect(await barAlpha()).toBeGreaterThanOrEqual(0.9)
+
+        // pointer-events-none on #site-header lets gutter clicks reach the page.
+        await page.evaluate(() =>
+            window.scrollTo({ top: 600, behavior: 'instant' }),
+        )
+        const gutterHit = await page.evaluate(() => {
+            const el = document.elementFromPoint(5, 5)
+            return {
+                tag: el?.tagName ?? null,
+                inHeader: !!el?.closest('#site-header'),
+            }
+        })
+        expect(gutterHit.tag).not.toBeNull()
+        expect(
+            gutterHit.inHeader,
+            `gutter click lands on <${gutterHit.tag}> in #site-header`,
+        ).toBe(false)
+
+        const cdp = await page.context().newCDPSession(page)
+        await cdp.send('Emulation.setEmulatedMedia', {
+            features: [
+                { name: 'prefers-reduced-transparency', value: 'reduce' },
+            ],
+        })
+        expect(
+            await page.evaluate(
+                () =>
+                    matchMedia('(prefers-reduced-transparency: reduce)')
+                        .matches,
+            ),
+        ).toBe(true)
+        expect(await barAlpha()).toBe(1)
+    })
+
     test('Work nav link leads to /work/', async ({ page }) => {
         await page.goto('/')
         const mobileToggle = page.locator('#nav-toggle')

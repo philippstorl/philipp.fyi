@@ -1,3 +1,4 @@
+import { JOB_TITLE } from '@/data/employer'
 import { GITHUB_URL, LINKEDIN_URL, type SocialIcon } from '@/data/social'
 import { getYearsOfExperience } from '@/utils/experience'
 
@@ -24,7 +25,7 @@ export const hero: HeroData = {
     available: false,
     availabilityText: 'Open to new opportunities',
     headline: 'I build things that last.',
-    subheading: 'Principal Web Engineer, full-stack, with a designer’s eye.',
+    subheading: `${JOB_TITLE}, full-stack, with a designer’s eye.`,
     employerLead: 'Now at',
     description:
         'after years of turning one-person web setups into platforms and teams that scale.',
@@ -43,6 +44,3 @@ export const hero: HeroData = {
         },
     ],
 }
-
-/** The subheading's first comma-clause: JSON-LD jobTitle and the home <title>. */
-export const JOB_TITLE = hero.subheading.split(',')[0]!.trim() // split() always returns at least one element

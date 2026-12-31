@@ -6,17 +6,19 @@ import path from 'path'
 // The Stop hook runs check-doc-sync.js with `2>/dev/null || true`, so a crash
 // silently turns the doc-sync nudge off. Runs the hook's own command without
 // that suffix in a throwaway repo, so the developer's own changes don't matter.
+// Also runs the PreToolUse PR-body hook's command, whose crash (exit 1) doesn't block.
 const root = path.resolve(import.meta.dirname, '..')
 const SUPPRESSION = /\s*2>\/dev\/null\s*\|\|\s*true\s*$/
 
-const command = JSON.parse(
+const hooks = JSON.parse(
     fs.readFileSync(path.join(root, '.claude/settings.json'), 'utf8'),
-)
-    .hooks?.Stop?.flatMap((entry) => entry.hooks ?? [])
-    .find((hook) => hook.command?.includes('check-doc-sync'))?.command
+).hooks
+const command = hooks?.Stop?.flatMap((entry) => entry.hooks ?? []).find(
+    (hook) => hook.command?.includes('check-doc-sync'),
+)?.command
 
 function fail(problems) {
-    console.error('Stop hook check failed:')
+    console.error('Hook check failed:')
     for (const problem of problems) console.error(`  ${problem}`)
     process.exit(1)
 }
@@ -40,7 +42,11 @@ const env = Object.fromEntries(
 )
 const problems = []
 try {
-    execFileSync('git', ['init', '-q'], { cwd: dir, env, stdio: 'ignore' })
+    execFileSync('git', ['init', '-q', '-b', 'main'], {
+        cwd: dir,
+        env,
+        stdio: 'ignore',
+    })
     fs.mkdirSync(path.join(dir, 'scripts'))
     fs.mkdirSync(path.join(dir, 'src'))
     fs.copyFileSync(
@@ -176,6 +182,58 @@ try {
     expectSilence('linked worktree, already nudged', worktree, stop)
     expectSilence('main checkout after a worktree commit', subdir, stop)
 
+    // A fresh worktree that commits before its first stop has no record of its
+    // own; it starts where it was created (its HEAD reflog), so history from
+    // before, the main checkout's unseen commits included, isn't counted (#764).
+    const fresh = path.join(worktreeParent, 'fresh')
+    gitIn(dir, 'worktree', 'add', '-q', '-b', 'fresh', fresh)
+    commit(fresh, ['src/f.ts', 'export {}\n'])
+    expectNudge('linked worktree, commit before first stop', fresh, stop)
+    expectSilence(
+        'linked worktree, commit before first stop, already nudged',
+        fresh,
+        stop,
+    )
+    gitIn(dir, 'switch', '-q', '-c', 'old')
+    commit(dir, ['src/old.ts', 'export {}\n'])
+    gitIn(dir, 'switch', '-q', 'main')
+    const old = path.join(worktreeParent, 'old')
+    gitIn(dir, 'worktree', 'add', '-q', old, 'old')
+    expectSilence('linked worktree on an existing branch, first run', old, stop)
+    commit(dir, ['src/g.ts', 'export {}\n'])
+    const forked = path.join(worktreeParent, 'forked')
+    gitIn(dir, 'worktree', 'add', '-q', '-b', 'forked', forked)
+    expectSilence(
+        "linked worktree off the main checkout's unseen commit, first run",
+        forked,
+        stop,
+    )
+    // Without a HEAD reflog it falls back to the newer of the main checkout's
+    // record and the fork point from main.
+    gitIn(dir, 'config', 'core.logAllRefUpdates', 'false')
+    const noReflog = path.join(worktreeParent, 'no-reflog')
+    gitIn(dir, 'worktree', 'add', '-q', '-b', 'no-reflog', noReflog)
+    expectSilence('linked worktree without a reflog, first run', noReflog, stop)
+    fs.rmSync(
+        path.resolve(
+            noReflog,
+            gitIn(
+                noReflog,
+                'rev-parse',
+                '--git-path',
+                'doc-sync-last-head',
+            ).trim(),
+        ),
+        { force: true },
+    )
+    commit(noReflog, ['src/n.ts', 'export {}\n'])
+    expectNudge(
+        'linked worktree without a reflog, commit before first stop',
+        noReflog,
+        stop,
+    )
+    gitIn(dir, 'config', '--unset', 'core.logAllRefUpdates')
+
     commit(dir, ['src/e.ts', 'export {}\n'])
     const record = gitIn(
         dir,
@@ -194,7 +252,63 @@ try {
     fs.rmSync(worktreeParent, { recursive: true, force: true })
 }
 
+// PreToolUse: the PR-body hook must see Bash calls and block a bad body (#764).
+const prBody = hooks?.PreToolUse?.flatMap((entry) =>
+    (entry.hooks ?? [])
+        .filter((hook) => hook.command?.includes('check-pr-body'))
+        .map((hook) => ({ matcher: entry.matcher, command: hook.command })),
+)?.[0]
+if (!prBody) {
+    problems.push(
+        'no PreToolUse hook in .claude/settings.json runs check-pr-body',
+    )
+} else {
+    const { matcher, command: prCommand } = prBody
+    if (
+        matcher &&
+        matcher !== '*' &&
+        !new RegExp(`^(?:${matcher})$`).test('Bash')
+    ) {
+        problems.push(
+            `the check-pr-body hook's matcher ${JSON.stringify(matcher)} doesn't match Bash`,
+        )
+    }
+    const prDir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-hooks-pr-'))
+    try {
+        const good =
+            'Resolves #1\n\n- #1\n\n## Summary\n\n- x\n\n## Test plan\n\n- [x] y\n'
+        for (const [label, body, expected] of [
+            ['bad PR body', good.replace('- #1\n\n', ''), 2],
+            ['good PR body', good, 0],
+        ]) {
+            fs.writeFileSync(path.join(prDir, 'body.md'), body)
+            const result = spawnSync(prCommand, {
+                cwd: prDir,
+                env: { ...process.env, CLAUDE_PROJECT_DIR: root },
+                input: JSON.stringify({
+                    hook_event_name: 'PreToolUse',
+                    tool_name: 'Bash',
+                    tool_input: {
+                        command: 'gh pr create --title t --body-file body.md',
+                    },
+                    cwd: prDir,
+                }),
+                encoding: 'utf8',
+                shell: true,
+                timeout: 10_000,
+            })
+            if (result.error || result.status !== expected) {
+                problems.push(
+                    `${label}: \`${prCommand}\` exited ${result.error?.message ?? result.status}, expected ${expected}:\n${result.stderr ?? ''}`,
+                )
+            }
+        }
+    } finally {
+        fs.rmSync(prDir, { recursive: true, force: true })
+    }
+}
+
 if (problems.length > 0) fail(problems)
 console.log(
-    'Stop hook check passed (clean tree, source change from a subdirectory and outside the repo, stop_hook_active, docs updated, committed changes incl. amend, merge and a linked worktree).',
+    'Hook check passed (Stop: clean tree, source change from a subdirectory and outside the repo, stop_hook_active, docs updated, committed changes incl. amend, merge and linked worktrees; PreToolUse: PR-body hook blocks a bad body and passes a good one).',
 )

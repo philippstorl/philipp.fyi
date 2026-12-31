@@ -159,6 +159,49 @@ function buildCategoryBadgeNode(category: WorkCategory): SatoriTemplateNode {
     }
 }
 
+// Badge plus muted `company · year`, like WorkCard's meta row. The row owns
+// the bottom margin, so the badge's own is dropped.
+function buildCategoryRowNode(
+    category: WorkCategory,
+    meta: string,
+): SatoriTemplateNode {
+    const badge = buildCategoryBadgeNode(category)
+    return {
+        type: 'div',
+        props: {
+            style: {
+                display: 'flex',
+                alignItems: 'center',
+                gap: '16px',
+                marginBottom: labelBaseStyle.marginBottom,
+            },
+            children: [
+                {
+                    ...badge,
+                    props: {
+                        ...badge.props,
+                        style: {
+                            ...(badge.props.style as Record<string, unknown>),
+                            marginBottom: 0,
+                        },
+                    },
+                },
+                {
+                    type: 'div',
+                    props: {
+                        style: {
+                            ...labelBaseStyle,
+                            marginBottom: 0,
+                            color: colors.muted,
+                        },
+                        children: meta,
+                    },
+                },
+            ],
+        },
+    }
+}
+
 // Plain-text top label used when there's no category badge.
 function buildPlainLabelNode(label: string): SatoriTemplateNode {
     return {
@@ -175,6 +218,7 @@ function buildTemplate(
     label?: string,
     coverImageDataUri?: string,
     category?: WorkCategory,
+    meta?: string,
 ): SatoriTemplateNode {
     // Cover image narrows the column -- shrink titles sooner than text-only.
     const titleSize = coverImageDataUri
@@ -190,7 +234,9 @@ function buildTemplate(
             : 46
 
     const labelNode = category
-        ? buildCategoryBadgeNode(category)
+        ? meta
+            ? buildCategoryRowNode(category, meta)
+            : buildCategoryBadgeNode(category)
         : label
           ? buildPlainLabelNode(label)
           : { type: 'div', props: { style: { height: '40px' } } }
@@ -308,6 +354,7 @@ export async function generateOgImage(
     label?: string,
     coverImagePath?: string,
     category?: WorkCategory,
+    meta?: string,
 ): Promise<Response> {
     const coverImageDataUri = coverImagePath
         ? await buildCoverImageDataUri(coverImagePath)
@@ -322,6 +369,7 @@ export async function generateOgImage(
             label,
             coverImageDataUri,
             category,
+            meta,
         ) as unknown as ReactNode,
         {
             width: OG_WIDTH,

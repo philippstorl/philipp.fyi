@@ -1,4 +1,4 @@
-import type { CareerEntry } from '@/data/career'
+import type { CareerEntry, CareerRole } from '@/data/career'
 
 interface YearMonth {
     year: number
@@ -28,9 +28,12 @@ export function monthEndDate(value: string): Date {
     return new Date(Date.UTC(year, month, 0))
 }
 
-export function formatYearMonth(value: string): string {
+export function formatYearMonth(
+    value: string,
+    month: 'short' | 'long' = 'short',
+): string {
     return monthStartDate(value).toLocaleDateString('en-US', {
-        month: 'short',
+        month,
         year: 'numeric',
         timeZone: 'UTC',
     })
@@ -53,6 +56,20 @@ export function formatDuration(
     if (years) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`)
     if (rest) parts.push(`${rest} ${rest === 1 ? 'month' : 'months'}`)
     return parts.join(' ')
+}
+
+/** The one role with no `end` date. */
+export function getCurrentRole(career: CareerEntry[]): CareerRole {
+    const current = career.flatMap((entry) =>
+        entry.roles.filter((role) => !role.end),
+    )
+    const [role] = current
+    if (!role || current.length > 1) {
+        throw new Error(
+            `career.ts needs exactly one current role (no end), found ${current.length}`,
+        )
+    }
+    return role
 }
 
 export function getEntrySpan(entry: CareerEntry): {
