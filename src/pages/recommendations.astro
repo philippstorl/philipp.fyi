@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/layout/Header.astro';
 import Main from '@/components/layout/Main.astro';
-import Footer from '@/components/layout/Footer.astro';
 import InitialsAvatar from '@/components/ui/InitialsAvatar.astro';
 import InterlinkRow from '@/components/ui/InterlinkRow.astro';
 import NewTabIndicator from '@/components/ui/NewTabIndicator.astro';
@@ -17,7 +15,6 @@ import { PROSE_BLOCKQUOTE_CLASSES } from '@/utils/prose';
     {...staticPageMeta('recommendations')}
     description="What colleagues, managers, and partners have said about working with Philipp Storl."
 >
-    <Header />
     <Main>
         <PageHeader eyebrow="What others say" title="Recommendations">
             Recommendations from colleagues, managers, direct reports, and
@@ -90,5 +87,4 @@ import { PROSE_BLOCKQUOTE_CLASSES } from '@/utils/prose';
             />
         </div>
     </Main>
-    <Footer />
 </BaseLayout>

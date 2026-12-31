@@ -1,9 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/layout/Header.astro';
 import Main from '@/components/layout/Main.astro';
-import Footer from '@/components/layout/Footer.astro';
 import Hero from '@/components/home/Hero.astro';
 import WorkSection from '@/components/home/WorkSection.astro';
 import AboutSection from '@/components/home/AboutSection.astro';
@@ -29,9 +27,8 @@ const personSchema = buildPersonSchema(
 ---
 
 <BaseLayout description={getDefaultDescription()}>
-    <JsonLd data={personSchema} />
-    <Header />
     <Main>
+        <JsonLd data={personSchema} />
         <Hero />
         <WorkSection />
         <AboutSection />
@@ -39,5 +36,4 @@ const personSchema = buildPersonSchema(
         <RecommendationsSection />
         <ContactSection />
     </Main>
-    <Footer />
 </BaseLayout>

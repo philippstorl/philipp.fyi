@@ -23,6 +23,7 @@ paths:
 
 ## Structure
 
+- `BaseLayout.astro` renders `Header` and `Footer`. A page only adds `<Main>` and its content.
 - Card collections are real lists: `<ol>`/`<ul>` with `role="list"`, because Safari drops the semantics of unstyled lists (#281). Each `<li>` is `grid grid-cols-1`, or long text widens the page.
 - Headings don't skip levels. `WorkCard.astro` takes `headingLevel` (`h2` on `/work/`, `h3` on the homepage). Don't add an invisible heading to satisfy a checker (#176).
 - Decorative icons get `aria-hidden="true" focusable="false"` when the name comes from elsewhere (#177). Text glyphs such as `←` go in an `aria-hidden` span (#500).

@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/layout/Header.astro';
 import Main from '@/components/layout/Main.astro';
-import Footer from '@/components/layout/Footer.astro';
 import { getYearsOfExperience } from '@/utils/experience';
 
 const years = getYearsOfExperience();
@@ -14,8 +12,6 @@ const years = getYearsOfExperience();
     robots="noindex"
     canonical={false}
 >
-    <Header />
-
     <Main
         navPathname="/404/"
         class="flex min-h-[calc(100vh-8rem)] flex-col items-center justify-center px-6 py-24 text-center"
@@ -47,6 +43,4 @@ const years = getYearsOfExperience();
             <span aria-hidden="true">←</span> Back home
         </a>
     </Main>
-
-    <Footer />
 </BaseLayout>

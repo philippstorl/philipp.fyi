@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/layout/Header.astro';
 import Main from '@/components/layout/Main.astro';
-import Footer from '@/components/layout/Footer.astro';
 import InterlinkRow from '@/components/ui/InterlinkRow.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import WorkGrid from '@/components/work/WorkGrid.astro';
@@ -24,7 +22,6 @@ const origin = companies.length === 1 ? ` from my time at ${companies[0]}` : '';
     description={`Case studies from ${getYearsOfExperience()} years building for the web, including ${getStaffbaseTenureYears()} years scaling staffbase.com.`}
     preloadMonoFont
 >
-    <Header />
     <Main>
         <PageHeader eyebrow="Selected work" title="Work">
             {`${caseStudyCount} projects${origin}, across engineering, design, and leadership, each with the decisions and trade-offs behind it.`}
@@ -56,5 +53,4 @@ const origin = companies.length === 1 ? ` from my time at ${companies[0]}` : '';
             />
         </div>
     </Main>
-    <Footer />
 </BaseLayout>

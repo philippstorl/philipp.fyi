@@ -1,9 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/layout/Header.astro';
 import Main from '@/components/layout/Main.astro';
-import Footer from '@/components/layout/Footer.astro';
 import CaseStudyLayout from '@/components/work/CaseStudyLayout.astro';
 import { getPublishedEntries } from '@/utils/collections';
 import { stripContentExtension } from '@/utils/slug';
@@ -32,7 +30,6 @@ const ogImage = `/og/work/${slug}.png`;
     articlePublishedTime={extractSchemaYear(year)}
     preloadMonoFont
 >
-    <Header />
     <Main>
         <CaseStudyLayout
             title={title}
@@ -47,5 +44,4 @@ const ogImage = `/og/work/${slug}.png`;
             <Content />
         </CaseStudyLayout>
     </Main>
-    <Footer />
 </BaseLayout>
