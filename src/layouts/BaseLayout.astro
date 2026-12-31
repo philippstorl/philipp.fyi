@@ -136,15 +136,17 @@ const ogImageAlt =
         <ClientRouter />
 
         {/* Runs before paint to prevent a flash. Reapplied on astro:after-swap
-            since ClientRouter replaces <html>'s class with static markup. */}
+            since ClientRouter replaces <html>'s class with static markup.
+            Anything but light/dark (e.g. a leftover 'system'), and blocked
+            storage, means "follow the OS", same as ThemeToggle. Keep the
+            theme-color part in sync with its syncThemeColor (#507).
+            Comments go here: Astro ships those inside the script. */}
         <script is:inline>
             (function () {
                 function applyStoredTheme() {
                     let stored = null;
                     try {
                         stored = localStorage.getItem('theme');
-                        // Anything but light/dark (e.g. a leftover 'system')
-                        // means "follow the OS", same as ThemeToggle.
                         if (
                             stored !== null &&
                             stored !== 'light' &&
@@ -152,9 +154,7 @@ const ogImageAlt =
                         ) {
                             localStorage.removeItem('theme');
                         }
-                    } catch {
-                        // Storage blocked: fall back to the OS preference.
-                    }
+                    } catch {}
                     const prefersDark = window.matchMedia(
                         '(prefers-color-scheme: dark)',
                     ).matches;
@@ -163,7 +163,6 @@ const ogImageAlt =
                         stored === 'dark' ||
                             (stored !== 'light' && prefersDark),
                     );
-                    // Keep in sync with ThemeToggle's syncThemeColor (#507).
                     document
                         .querySelectorAll('meta[name="theme-color"]')
                         .forEach(function (meta) {

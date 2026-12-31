@@ -1,6 +1,5 @@
 export interface NavItem {
     label: string;
-    /** Full href — every nav item points at its own dedicated route */
     href: string;
 }
 

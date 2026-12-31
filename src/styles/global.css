@@ -1,7 +1,6 @@
 /* Detect classes in src/ only: docs, e2e/ and scripts/ quote class names that would otherwise ship as dead CSS */
 @import "tailwindcss" source("../../src");
 
-/* Provides `prose` classes for rendering MDX content */
 @plugin "@tailwindcss/typography";
 
 /* Words from src/ comments and prose that no markup uses. A real class with one of these names must come off this list. */
@@ -46,7 +45,6 @@
     --font-sans: "Geist Variable", sans-serif;
     --font-mono: "JetBrains Mono", monospace;
 
-    /* Colors — light mode defaults */
     --color-background: oklch(98% 0.004 80);
     --color-card: oklch(93% 0.006 80);
     --color-foreground: oklch(12% 0.005 80);
@@ -294,9 +292,9 @@ html:has(dialog[open]) #site-header {
 }
 
 /*
-    Mobile nav is now an out-of-flow overlay (issue #215), so background
-    scroll needs an explicit lock. Scoped below md to match #mobile-nav's
-    own md:hidden -- unscoped, resizing past md while "open" would strand
+    The mobile nav overlays the page, so background scroll needs an
+    explicit lock. Scoped below md to match #mobile-nav's own md:hidden
+    -- unscoped, resizing past md while "open" would strand
     overflow:hidden on <html> (same reason isMenuOpen() checks computed
     display, not the class).
 */

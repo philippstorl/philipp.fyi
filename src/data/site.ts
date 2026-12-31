@@ -6,7 +6,7 @@ import { getYearsOfExperience } from '@/utils/experience';
 export const SITE_NAME = 'Philipp Storl';
 
 /** The one description for BaseLayout's fallback, the RSS feed, and
- * homepage/about's explicit prop -- was two near-duplicate strings. */
+ * homepage/about's explicit prop. */
 export function getDefaultDescription(): string {
     return `${JOB_TITLE}: full-stack, DevOps, design. ${getYearsOfExperience()} years building web platforms and teams that scale. Remote-first, Chemnitz / Leipzig area.`;
 }

@@ -23,7 +23,7 @@ const work = defineCollection({
             /** Controls display order (lowest gets the wide card) — kept because filenames become URLs */
             order: z.number().int().nonnegative(),
             draft: z.boolean().default(false),
-            /** Optional teaser screenshot shown on the homepage card */
+            /** Optional screenshot for the work card and the OG image */
             coverImage: image().optional(),
         }),
 });

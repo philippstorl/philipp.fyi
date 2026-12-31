@@ -48,4 +48,4 @@ The measurements and rejected designs behind this file are in `git show 7352c33c
 - Only the current slide and its neighbors get a `src` (#511), and only the current one is exposed to screen readers (#190).
 - Screen readers hear `#lightbox-announcement`. The visible caption and counter are `aria-hidden` so they aren't read twice (#670).
 - A programmatic scroll must set `scrollTarget`, or a stale scroll event moves the counter back (#397).
-- Its focus outlines are utilities, not a scoped `<style>`, which would break client-side navigation under the CSP.
+- Its focus outlines are utilities, not a scoped `<style>`, which would break client-side navigation under the CSP. The slides are built by script, so a scoped style wouldn't match them either.

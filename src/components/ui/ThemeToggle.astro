@@ -82,15 +82,14 @@ const options: ThemeOption[] = [
 
 {/* Must stay is:inline -- sets aria-pressed from localStorage before paint;
     styling follows from the aria-pressed: classes. CSP hash registered in
-    astro.config.mjs; recompute if this changes. */}
+    astro.config.mjs; recompute if this changes.
+    Blocked storage marks 'system', which BaseLayout then applies. */}
 <script is:inline>
     (function () {
         let stored = null;
         try {
             stored = localStorage.getItem('theme');
-        } catch {
-            // Storage blocked: mark 'system', which BaseLayout then applies.
-        }
+        } catch {}
         const theme =
             stored === 'light' || stored === 'dark' ? stored : 'system';
         document.querySelectorAll('[data-theme-value]').forEach(function (btn) {
