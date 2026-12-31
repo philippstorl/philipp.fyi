@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { dist, listDistFiles } from './dist-files.mjs';
+import { attrsSource, listHtmlFiles } from './dist-html.mjs';
 
 // An inline <script type="module"> makes ClientRouter inject a
 // <script src="data:..."> barrier on soft navigation, which script-src
@@ -8,17 +9,10 @@ import { dist, listDistFiles } from './dist-files.mjs';
 
 const files = await listDistFiles();
 
-const htmlFiles = files.filter((f) => f.endsWith('.html'));
-if (htmlFiles.length === 0) {
-    console.error(
-        'No HTML files found in dist/. Is the build output complete?',
-    );
-    process.exit(1);
-}
+const htmlFiles = listHtmlFiles(files);
 
 // Mirrors runScripts()'s own test: type exactly "module", no src attribute.
-// Quote-aware, so a `>` inside an attribute value doesn't end the tag early.
-const scriptPattern = /<script\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+const scriptPattern = new RegExp(String.raw`<script\b(${attrsSource})>`, 'gi');
 const problems = [];
 let moduleCount = 0;
 

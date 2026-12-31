@@ -2,7 +2,7 @@
 paths:
     - "src/**/*.{astro,tsx,css}"
     - "src/utils/{prose,category-colors}.ts"
-    - "scripts/{check-color-copies,check-dist}.mjs"
+    - "scripts/{check-color-copies,check-dist,dist-html}.mjs"
 ---
 
 # Styling
