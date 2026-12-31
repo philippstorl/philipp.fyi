@@ -1,3 +1,3 @@
 export function stripContentExtension(id: string): string {
-    return id.replace(/\.mdx?$/, '')
+    return id.replace(/\.mdx?$/, '');
 }

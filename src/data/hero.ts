@@ -1,24 +1,24 @@
-import { JOB_TITLE } from '@/data/employer'
-import { GITHUB_URL, LINKEDIN_URL, type SocialIcon } from '@/data/social'
-import { getYearsOfExperience } from '@/utils/experience'
+import { JOB_TITLE } from '@/data/employer';
+import { GITHUB_URL, LINKEDIN_URL, type SocialIcon } from '@/data/social';
+import { getYearsOfExperience } from '@/utils/experience';
 
 export interface HeroLink {
-    label: string
-    href: string
-    icon: Exclude<SocialIcon, 'mail'>
+    label: string;
+    href: string;
+    icon: Exclude<SocialIcon, 'mail'>;
 }
 
 export interface HeroData {
     /** Set to false to hide the availability badge once hired */
-    available: boolean
-    availabilityText: string
-    headline: string
-    subheading: string
-    employerLead: string
-    description: string
-    experienceTagline: string
-    location: string
-    links: HeroLink[]
+    available: boolean;
+    availabilityText: string;
+    headline: string;
+    subheading: string;
+    employerLead: string;
+    description: string;
+    experienceTagline: string;
+    location: string;
+    links: HeroLink[];
 }
 
 export const hero: HeroData = {
@@ -43,4 +43,4 @@ export const hero: HeroData = {
             icon: 'github',
         },
     ],
-}
+};

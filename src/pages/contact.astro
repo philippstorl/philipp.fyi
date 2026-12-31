@@ -1,21 +1,21 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro'
-import Header from '@/components/layout/Header.astro'
-import Main from '@/components/layout/Main.astro'
-import Footer from '@/components/layout/Footer.astro'
-import PageHeader from '@/components/ui/PageHeader.astro'
-import SocialIcon from '@/components/ui/SocialIcon.astro'
-import NewTabIndicator from '@/components/ui/NewTabIndicator.astro'
-import ContactForm from '@/components/ui/ContactForm'
-import { JOB_TITLE } from '@/data/employer'
-import { hero, type HeroLink } from '@/data/hero'
-import { staticPageMeta } from '@/data/static-pages'
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/layout/Header.astro';
+import Main from '@/components/layout/Main.astro';
+import Footer from '@/components/layout/Footer.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import SocialIcon from '@/components/ui/SocialIcon.astro';
+import NewTabIndicator from '@/components/ui/NewTabIndicator.astro';
+import ContactForm from '@/components/ui/ContactForm';
+import { JOB_TITLE } from '@/data/employer';
+import { hero, type HeroLink } from '@/data/hero';
+import { staticPageMeta } from '@/data/static-pages';
 
 // Keyed by icon so TS forces an update if hero.links gains a third entry.
 const contactLinkLabels: Record<HeroLink['icon'], string> = {
     linkedin: 'Connect on LinkedIn',
     github: 'Browse my code on GitHub',
-}
+};
 ---
 
 <BaseLayout

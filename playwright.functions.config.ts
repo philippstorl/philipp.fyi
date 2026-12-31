@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig } from '@playwright/test';
 
 // Unit tests for netlify/functions: plain Node, no browser or dev server,
 // since astro dev (the e2e suite's server) doesn't serve functions.
@@ -8,4 +8,4 @@ export default defineConfig({
     forbidOnly: !!process.env.CI,
 
     reporter: 'list',
-})
+});

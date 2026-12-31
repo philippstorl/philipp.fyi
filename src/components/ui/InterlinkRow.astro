@@ -1,12 +1,12 @@
 ---
-import InterlinkCard from './InterlinkCard.astro'
+import InterlinkCard from './InterlinkCard.astro';
 
 interface Props {
-    items: Array<{ href: string; eyebrow: string; label: string }>
-    class?: string
+    items: Array<{ href: string; eyebrow: string; label: string }>;
+    class?: string;
 }
 
-const { items, class: className } = Astro.props
+const { items, class: className } = Astro.props;
 ---
 
 {/* role="list" and grid-cols-1 li: see WorkGrid.astro. */}

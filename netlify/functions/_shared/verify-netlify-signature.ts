@@ -1,4 +1,4 @@
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 // Netlify signs webhook POSTs with an HS256 JWS (X-Webhook-Signature): iss
 // "netlify" + a sha256 body digest. No published client lib, so checked by hand.
@@ -7,24 +7,24 @@ export function verifyNetlifySignature(
     signatureHeader: string | null,
     secret: string,
 ): boolean {
-    if (!signatureHeader) return false
+    if (!signatureHeader) return false;
 
-    const parts = signatureHeader.split('.')
-    if (parts.length !== 3) return false
-    const [headerB64, payloadB64, signatureB64] = parts
-    if (!headerB64 || !payloadB64 || !signatureB64) return false
+    const parts = signatureHeader.split('.');
+    if (parts.length !== 3) return false;
+    const [headerB64, payloadB64, signatureB64] = parts;
+    if (!headerB64 || !payloadB64 || !signatureB64) return false;
 
-    let header: unknown
-    let payload: unknown
+    let header: unknown;
+    let payload: unknown;
     try {
         header = JSON.parse(
             Buffer.from(headerB64, 'base64url').toString('utf8'),
-        )
+        );
         payload = JSON.parse(
             Buffer.from(payloadB64, 'base64url').toString('utf8'),
-        )
+        );
     } catch {
-        return false
+        return false;
     }
 
     if (
@@ -32,20 +32,20 @@ export function verifyNetlifySignature(
         header === null ||
         (header as Record<string, unknown>)['alg'] !== 'HS256'
     ) {
-        return false
+        return false;
     }
 
-    const actualSignature = Buffer.from(signatureB64, 'base64url')
+    const actualSignature = Buffer.from(signatureB64, 'base64url');
 
     const expectedSignature = createHmac('sha256', secret)
         .update(`${headerB64}.${payloadB64}`)
-        .digest()
+        .digest();
 
     if (
         actualSignature.length !== expectedSignature.length ||
         !timingSafeEqual(actualSignature, expectedSignature)
     ) {
-        return false
+        return false;
     }
 
     if (
@@ -53,17 +53,17 @@ export function verifyNetlifySignature(
         payload === null ||
         (payload as Record<string, unknown>)['iss'] !== 'netlify'
     ) {
-        return false
+        return false;
     }
 
-    const claimedSha256 = (payload as Record<string, unknown>)['sha256']
-    if (typeof claimedSha256 !== 'string') return false
+    const claimedSha256 = (payload as Record<string, unknown>)['sha256'];
+    if (typeof claimedSha256 !== 'string') return false;
 
-    const claimedDigest = Buffer.from(claimedSha256, 'hex')
-    const actualDigest = createHash('sha256').update(rawBody).digest()
+    const claimedDigest = Buffer.from(claimedSha256, 'hex');
+    const actualDigest = createHash('sha256').update(rawBody).digest();
 
     return (
         claimedDigest.length === actualDigest.length &&
         timingSafeEqual(claimedDigest, actualDigest)
-    )
+    );
 }

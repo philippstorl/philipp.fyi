@@ -2,14 +2,14 @@
 import {
     getCategoryBadgeClass,
     type WorkCategory,
-} from '@/utils/category-colors'
+} from '@/utils/category-colors';
 
 interface Props {
-    category: WorkCategory
+    category: WorkCategory;
 }
 
-const { category } = Astro.props
-const categoryStyle = getCategoryBadgeClass(category)
+const { category } = Astro.props;
+const categoryStyle = getCategoryBadgeClass(category);
 ---
 
 <span

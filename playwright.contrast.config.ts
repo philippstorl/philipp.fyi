@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 // Separate from playwright.config.ts so `npm test` never picks up this
 // report-only check (CLAUDE.md). Single project — contrast doesn't vary by viewport.
@@ -30,4 +30,4 @@ export default defineConfig({
     },
 
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-})
+});

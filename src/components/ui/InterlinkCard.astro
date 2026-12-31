@@ -1,13 +1,13 @@
 ---
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight } from 'lucide-react';
 
 interface Props {
-    href: string
-    eyebrow: string
-    label: string
+    href: string;
+    eyebrow: string;
+    label: string;
 }
 
-const { href, eyebrow, label } = Astro.props
+const { href, eyebrow, label } = Astro.props;
 ---
 
 {/* Without this, the name is "eyebrow label" run together (issue #301). */}

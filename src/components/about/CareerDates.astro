@@ -1,13 +1,13 @@
 ---
-import { formatDuration, formatYearMonth } from '@/utils/career'
+import { formatDuration, formatYearMonth } from '@/utils/career';
 
 interface Props {
-    start: string
-    end: string | undefined
-    class?: string
+    start: string;
+    end: string | undefined;
+    class?: string;
 }
 
-const { start, end, class: className } = Astro.props
+const { start, end, class: className } = Astro.props;
 ---
 
 <p class:list={['text-sm text-muted', className]}>

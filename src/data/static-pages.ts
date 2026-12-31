@@ -1,9 +1,9 @@
-import { hero } from '@/data/hero'
-import { getYearsOfExperience } from '@/utils/experience'
+import { hero } from '@/data/hero';
+import { getYearsOfExperience } from '@/utils/experience';
 
 interface StaticPage {
-    title: string
-    ogLabel: string
+    title: string;
+    ogLabel: string;
 }
 
 /** Per-page metadata for static pages, keyed by page (also the `/og/<key>.png`
@@ -21,23 +21,23 @@ export const STATIC_PAGES = {
     contact: { title: 'Contact', ogLabel: 'Get in touch' },
     blog: { title: 'Blog', ogLabel: 'Writing on web development and tooling' },
     privacy: { title: 'Privacy Policy', ogLabel: 'Your data, explained' },
-} as const satisfies Record<string, StaticPage>
+} as const satisfies Record<string, StaticPage>;
 
-export type StaticPageKey = keyof typeof STATIC_PAGES
+export type StaticPageKey = keyof typeof STATIC_PAGES;
 
 export function ogImagePath(page: StaticPageKey): string {
-    return `/og/${page}.png`
+    return `/og/${page}.png`;
 }
 
 /** BaseLayout's `title`/`ogImage` for a static page.
  * Home is excluded: its <title> is BaseLayout's `SITE_NAME | JOB_TITLE`
  * fallback, not its `title`. */
 export function staticPageMeta(page: Exclude<StaticPageKey, 'home'>): {
-    title: string
-    ogImage: string
+    title: string;
+    ogImage: string;
 } {
     return {
         title: STATIC_PAGES[page].title,
         ogImage: ogImagePath(page),
-    }
+    };
 }

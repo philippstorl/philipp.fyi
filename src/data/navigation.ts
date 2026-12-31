@@ -1,7 +1,7 @@
 export interface NavItem {
-    label: string
+    label: string;
     /** Full href — every nav item points at its own dedicated route */
-    href: string
+    href: string;
 }
 
 export const navItems: NavItem[] = [
@@ -10,4 +10,4 @@ export const navItems: NavItem[] = [
     { label: 'Principles', href: '/principles/' },
     { label: 'Recommendations', href: '/recommendations/' },
     { label: 'Contact', href: '/contact/' },
-]
+];

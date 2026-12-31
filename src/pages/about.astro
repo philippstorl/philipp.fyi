@@ -1,18 +1,18 @@
 ---
-import { Image } from 'astro:assets'
-import BaseLayout from '@/layouts/BaseLayout.astro'
-import Header from '@/components/layout/Header.astro'
-import Main from '@/components/layout/Main.astro'
-import Footer from '@/components/layout/Footer.astro'
-import CareerTimeline from '@/components/about/CareerTimeline.astro'
-import InterlinkRow from '@/components/ui/InterlinkRow.astro'
-import PageHeader from '@/components/ui/PageHeader.astro'
-import portrait from '@/assets/philipp-storl.jpg'
-import { about } from '@/data/about'
-import { CURRENT_EMPLOYER, JOB_TITLE } from '@/data/employer'
-import { stack } from '@/data/stack'
-import { getDefaultDescription } from '@/data/site'
-import { staticPageMeta } from '@/data/static-pages'
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/layout/Header.astro';
+import Main from '@/components/layout/Main.astro';
+import Footer from '@/components/layout/Footer.astro';
+import CareerTimeline from '@/components/about/CareerTimeline.astro';
+import InterlinkRow from '@/components/ui/InterlinkRow.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import portrait from '@/assets/philipp-storl.jpg';
+import { about } from '@/data/about';
+import { CURRENT_EMPLOYER, JOB_TITLE } from '@/data/employer';
+import { stack } from '@/data/stack';
+import { getDefaultDescription } from '@/data/site';
+import { staticPageMeta } from '@/data/static-pages';
 ---
 
 <BaseLayout {...staticPageMeta('about')} description={getDefaultDescription()}>

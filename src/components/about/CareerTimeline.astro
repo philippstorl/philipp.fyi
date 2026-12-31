@@ -1,12 +1,12 @@
 ---
-import { ChevronDown } from 'lucide-react'
-import CareerDates from './CareerDates.astro'
-import { career } from '@/data/career'
-import { getPublishedEntries } from '@/utils/collections'
-import { assertCaseStudiesMatchCareer, getEntrySpan } from '@/utils/career'
-import { stripContentExtension } from '@/utils/slug'
+import { ChevronDown } from 'lucide-react';
+import CareerDates from './CareerDates.astro';
+import { career } from '@/data/career';
+import { getPublishedEntries } from '@/utils/collections';
+import { assertCaseStudiesMatchCareer, getEntrySpan } from '@/utils/career';
+import { stripContentExtension } from '@/utils/slug';
 
-const caseStudies = await getPublishedEntries('work')
+const caseStudies = await getPublishedEntries('work');
 assertCaseStudiesMatchCareer(
     career,
     caseStudies.map((entry) => ({
@@ -14,25 +14,25 @@ assertCaseStudiesMatchCareer(
         company: entry.data.company,
         year: entry.data.year,
     })),
-)
+);
 
 const caseStudyTitles = new Map(
     caseStudies.map((entry) => [
         stripContentExtension(entry.id),
         entry.data.title,
     ]),
-)
+);
 
 function caseStudyLinks(slugs: string[] = []) {
     return slugs.map((slug) => {
-        const title = caseStudyTitles.get(slug)
+        const title = caseStudyTitles.get(slug);
         if (!title)
-            throw new Error(`career.ts links unknown case study "${slug}"`)
-        return { href: `/work/${slug}/`, title }
-    })
+            throw new Error(`career.ts links unknown case study "${slug}"`);
+        return { href: `/work/${slug}/`, title };
+    });
 }
 
-const headingId = 'experience-heading'
+const headingId = 'experience-heading';
 ---
 
 <section aria-labelledby={headingId} class="mt-16">
@@ -133,61 +133,61 @@ const headingId = 'experience-heading'
     // navigations (like ContactForm's draft, #545), and reopen them before
     // the swap so the restored scroll lands where it was. Not sessionStorage:
     // /privacy/ promises a single stored preference.
-    const SELECTOR = 'details[data-career-highlights]'
-    const openByEntry = new Map<string, number[]>()
+    const SELECTOR = 'details[data-career-highlights]';
+    const openByEntry = new Map<string, number[]>();
 
     function entryKey() {
         const state = history.state as {
-            index?: number
-            sequence?: string
-        } | null
-        if (typeof state?.index !== 'number') return null
-        return `${state.sequence ?? ''}:${state.index}:${location.pathname}`
+            index?: number;
+            sequence?: string;
+        } | null;
+        if (typeof state?.index !== 'number') return null;
+        return `${state.sequence ?? ''}:${state.index}:${location.pathname}`;
     }
 
     function record() {
-        const key = entryKey()
-        if (!key) return
+        const key = entryKey();
+        if (!key) return;
         const open = Array.from(
             document.querySelectorAll<HTMLDetailsElement>(SELECTOR),
-        ).flatMap((details, i) => (details.open ? [i] : []))
-        if (open.length > 0) openByEntry.set(key, open)
-        else openByEntry.delete(key)
+        ).flatMap((details, i) => (details.open ? [i] : []));
+        if (open.length > 0) openByEntry.set(key, open);
+        else openByEntry.delete(key);
     }
 
     // `toggle` doesn't bubble, so listen in the capture phase.
     document.addEventListener(
         'toggle',
         (event) => {
-            if ((event.target as Element | null)?.matches?.(SELECTOR)) record()
+            if ((event.target as Element | null)?.matches?.(SELECTOR)) record();
         },
         true,
-    )
+    );
     // Catches a toggle made before this module loaded.
-    record()
+    record();
 
-    let navigationType: string | undefined
+    let navigationType: string | undefined;
     document.addEventListener('astro:before-swap', (event) => {
         const swap = event as Event & {
-            navigationType?: string
-            newDocument?: Document
-        }
-        navigationType = swap.navigationType
+            navigationType?: string;
+            newDocument?: Document;
+        };
+        navigationType = swap.navigationType;
         // On a push or replace, history.state is still the entry being left,
         // which a same-page hash link may have pushed without a swap.
-        if (navigationType !== 'traverse') record()
-        if (navigationType !== 'traverse' || !swap.newDocument) return
-        const key = entryKey()
-        const open = key ? openByEntry.get(key) : undefined
-        if (!open) return
-        const all = swap.newDocument.querySelectorAll(SELECTOR)
-        for (const i of open) all[i]?.setAttribute('open', '')
-    })
+        if (navigationType !== 'traverse') record();
+        if (navigationType !== 'traverse' || !swap.newDocument) return;
+        const key = entryKey();
+        const open = key ? openByEntry.get(key) : undefined;
+        if (!open) return;
+        const all = swap.newDocument.querySelectorAll(SELECTOR);
+        for (const i of open) all[i]?.setAttribute('open', '');
+    });
     // A push or replace shows a fresh, closed page under its entry, so drop
     // what an earlier page at a reused index had open. After the swap,
     // history.state is already the new entry; astro:page-load can come
     // too late, after a quick Back has moved it on.
     document.addEventListener('astro:after-swap', () => {
-        if (navigationType !== 'traverse') record()
-    })
+        if (navigationType !== 'traverse') record();
+    });
 </script>

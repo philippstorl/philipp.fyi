@@ -1,10 +1,10 @@
 ---
 interface Props {
-    name: string
-    class?: string
+    name: string;
+    class?: string;
 }
 
-const { name, class: className } = Astro.props
+const { name, class: className } = Astro.props;
 const initials = name
     .replace(/^(Dr|Mr|Mrs|Ms)\.\s+/, '')
     .split(' ')
@@ -12,7 +12,7 @@ const initials = name
     .map((word) => word[0])
     .slice(0, 2)
     .join('')
-    .toUpperCase()
+    .toUpperCase();
 ---
 
 <div

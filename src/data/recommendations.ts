@@ -1,11 +1,11 @@
 export interface Recommendation {
-    slug: string
-    name: string
-    title: string
-    date: string
-    relationship: string
-    quote: string[]
-    featured: boolean
+    slug: string;
+    name: string;
+    title: string;
+    date: string;
+    relationship: string;
+    quote: string[];
+    featured: boolean;
 }
 
 export const recommendations: Recommendation[] = [
@@ -222,4 +222,4 @@ export const recommendations: Recommendation[] = [
             'Thank you, Philipp for being the picture perfect example of what a good skipper at the helm should be.',
         ],
     },
-]
+];

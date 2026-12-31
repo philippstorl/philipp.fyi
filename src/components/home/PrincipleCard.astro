@@ -1,16 +1,16 @@
 ---
-import type { CollectionEntry } from 'astro:content'
-import { stripContentExtension } from '@/utils/slug'
+import type { CollectionEntry } from 'astro:content';
+import { stripContentExtension } from '@/utils/slug';
 
 interface Props {
-    entry: CollectionEntry<'principles'>
+    entry: CollectionEntry<'principles'>;
 }
 
-const { entry } = Astro.props
-const { title, description } = entry.data
-const slug = stripContentExtension(entry.id)
-const number = slug.split('-')[0]
-const href = `/principles/#${slug}`
+const { entry } = Astro.props;
+const { title, description } = entry.data;
+const slug = stripContentExtension(entry.id);
+const number = slug.split('-')[0];
+const href = `/principles/#${slug}`;
 ---
 
 {/* Card uses the stretched-link pattern — see WorkCard.astro for the rationale. */}

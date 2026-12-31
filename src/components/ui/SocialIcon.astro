@@ -1,15 +1,15 @@
 ---
 // Github and LinkedIn were removed from lucide-react v1.x (brand icon cleanup).
 // These are inlined directly as SVGs. Mail remains available from lucide-react.
-import { Mail } from 'lucide-react'
-import type { SocialIcon } from '@/data/social'
+import { Mail } from 'lucide-react';
+import type { SocialIcon } from '@/data/social';
 
 interface Props {
-    icon: SocialIcon
-    size?: number
+    icon: SocialIcon;
+    size?: number;
 }
 
-const { icon, size = 18 } = Astro.props
+const { icon, size = 18 } = Astro.props;
 ---
 
 {icon === 'github' && <svg

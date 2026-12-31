@@ -1,11 +1,11 @@
-import { useState, useRef, useEffect, useLayoutEffect } from 'react'
+import { useState, useRef, useEffect, useLayoutEffect } from 'react';
 
-type FormStatus = 'idle' | 'submitting' | 'success' | 'error'
+type FormStatus = 'idle' | 'submitting' | 'success' | 'error';
 
 interface FieldErrors {
-    name?: string
-    email?: string
-    message?: string
+    name?: string;
+    email?: string;
+    message?: string;
 }
 
 // Shared by validate() and handleFieldChange so live-correction can't drift
@@ -14,85 +14,85 @@ function validateField(
     field: keyof FieldErrors,
     rawValue: string,
 ): string | undefined {
-    const value = rawValue.trim()
+    const value = rawValue.trim();
     switch (field) {
         case 'name':
-            return value ? undefined : 'Name is required.'
+            return value ? undefined : 'Name is required.';
         case 'email':
-            if (!value) return 'Email is required.'
+            if (!value) return 'Email is required.';
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                return 'Please enter a valid email address.'
+                return 'Please enter a valid email address.';
             }
-            return undefined
+            return undefined;
         case 'message':
-            return value ? undefined : 'Message is required.'
+            return value ? undefined : 'Message is required.';
     }
 }
 
 // focus() alone won't scroll a partly visible field in Firefox/WebKit, which
 // can leave it under the sticky header (WCAG 2.4.11).
 function focusIntoView(el: HTMLElement | null) {
-    if (!el) return
-    el.focus({ preventScroll: true })
+    if (!el) return;
+    el.focus({ preventScroll: true });
     el.scrollIntoView({
         block: 'center',
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
             ? 'instant'
             : 'smooth',
-    })
+    });
 }
 
-const FIELDS = ['name', 'email', 'message'] as const
+const FIELDS = ['name', 'email', 'message'] as const;
 
 function validate(data: FormData): FieldErrors {
-    const errors: FieldErrors = {}
+    const errors: FieldErrors = {};
     for (const field of FIELDS) {
         const error = validateField(
             field,
             (data.get(field) as string | null) ?? '',
-        )
-        if (error) errors[field] = error
+        );
+        if (error) errors[field] = error;
     }
-    return errors
+    return errors;
 }
 
 // Module scope survives ClientRouter soft navigations (the island module loads
 // once per document), so a Back to /contact/ restores the draft. Not storage:
 // /privacy/ promises a single stored preference.
-let draft: Partial<Record<keyof FieldErrors, string>> = {}
+let draft: Partial<Record<keyof FieldErrors, string>> = {};
 
 function readDraft(form: HTMLFormElement): typeof draft {
-    const data = new FormData(form)
+    const data = new FormData(form);
     return Object.fromEntries(
         FIELDS.map((field) => [field, String(data.get(field) ?? '')]),
-    )
+    );
 }
 
 export default function ContactForm() {
-    const nameInputRef = useRef<HTMLInputElement>(null)
-    const emailInputRef = useRef<HTMLInputElement>(null)
-    const messageInputRef = useRef<HTMLTextAreaElement>(null)
-    const successRef = useRef<HTMLDivElement>(null)
-    const [status, setStatus] = useState<FormStatus>('idle')
-    const [errors, setErrors] = useState<FieldErrors>({})
+    const nameInputRef = useRef<HTMLInputElement>(null);
+    const emailInputRef = useRef<HTMLInputElement>(null);
+    const messageInputRef = useRef<HTMLTextAreaElement>(null);
+    const successRef = useRef<HTMLDivElement>(null);
+    const [status, setStatus] = useState<FormStatus>('idle');
+    const [errors, setErrors] = useState<FieldErrors>({});
     // Alert's React key, so a same-count retry still remounts and re-announces.
-    const [submitAttempt, setSubmitAttempt] = useState(0)
-    const errorCount = Object.keys(errors).length
+    const [submitAttempt, setSubmitAttempt] = useState(0);
+    const errorCount = Object.keys(errors).length;
     // The count the alert announced. A correction then unmounts the alert
     // (unannounced) rather than rewriting the live region's text.
-    const [announcedErrorCount, setAnnouncedErrorCount] = useState(0)
+    const [announcedErrorCount, setAnnouncedErrorCount] = useState(0);
     // Only handleSubmit sets this, so a live correction never steals focus.
-    const focusOnNextErrorRef = useRef(false)
+    const focusOnNextErrorRef = useRef(false);
     // Sync guard: the button stays enabled while sending, so a second submit
     // can land before the `submitting` render commits.
-    const submittingRef = useRef(false)
-    const formRef = useRef<HTMLFormElement>(null)
+    const submittingRef = useRef(false);
+    const formRef = useRef<HTMLFormElement>(null);
 
     // Native validation guards the form until React's own takes over. Set
     // before paint (not in JSX) so SSR matches and no tap lands in between.
     useLayoutEffect(() => {
-        if (formRef.current) formRef.current.noValidate = true
-    }, [])
+        if (formRef.current) formRef.current.noValidate = true;
+    }, []);
 
     // After hydration, so the server markup still matches; before paint, so
     // the fields don't flash empty. Text typed pre-hydration fired no onChange,
@@ -105,66 +105,66 @@ export default function ContactForm() {
             name: nameInputRef,
             email: emailInputRef,
             message: messageInputRef,
-        }
+        };
         for (const field of FIELDS) {
-            const el = fieldRefs[field].current
-            const saved = draft[field]
-            if (!el) continue
-            if (el.value) draft[field] = el.value
-            else if (saved) el.value = saved
+            const el = fieldRefs[field].current;
+            const saved = draft[field];
+            if (!el) continue;
+            if (el.value) draft[field] = el.value;
+            else if (saved) el.value = saved;
         }
-    }, [])
+    }, []);
 
     useEffect(() => {
-        if (status === 'success') successRef.current?.focus()
-    }, [status])
+        if (status === 'success') successRef.current?.focus();
+    }, [status]);
 
     // Deferred to an effect so it runs after aria-invalid/-describedby commit.
     useEffect(() => {
-        if (!focusOnNextErrorRef.current) return
-        focusOnNextErrorRef.current = false
-        if (errors.name) focusIntoView(nameInputRef.current)
-        else if (errors.email) focusIntoView(emailInputRef.current)
-        else if (errors.message) focusIntoView(messageInputRef.current)
-    }, [errors])
+        if (!focusOnNextErrorRef.current) return;
+        focusOnNextErrorRef.current = false;
+        if (errors.name) focusIntoView(nameInputRef.current);
+        else if (errors.email) focusIntoView(emailInputRef.current);
+        else if (errors.message) focusIntoView(messageInputRef.current);
+    }, [errors]);
 
     // Clears a field's error as soon as it's corrected, not just non-empty.
     const handleFieldChange =
         (field: keyof FieldErrors) =>
         (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-            draft[field] = e.target.value
-            if (!errors[field] || validateField(field, e.target.value)) return
+            draft[field] = e.target.value;
+            if (!errors[field] || validateField(field, e.target.value)) return;
             setErrors((prev) => {
-                const next = { ...prev }
-                delete next[field]
-                return next
-            })
-        }
+                const next = { ...prev };
+                delete next[field];
+                return next;
+            });
+        };
 
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        if (submittingRef.current) return
-        const form = e.currentTarget
-        const data = new FormData(form)
+        e.preventDefault();
+        if (submittingRef.current) return;
+        const form = e.currentTarget;
+        const data = new FormData(form);
 
-        const fieldErrors = validate(data)
+        const fieldErrors = validate(data);
         if (Object.keys(fieldErrors).length > 0) {
-            focusOnNextErrorRef.current = true
-            setErrors(fieldErrors)
-            setAnnouncedErrorCount(Object.keys(fieldErrors).length)
-            setSubmitAttempt((n) => n + 1)
+            focusOnNextErrorRef.current = true;
+            setErrors(fieldErrors);
+            setAnnouncedErrorCount(Object.keys(fieldErrors).length);
+            setSubmitAttempt((n) => n + 1);
             // Drop a previous send's error banner so it can't sit beside these.
-            setStatus('idle')
-            return
+            setStatus('idle');
+            return;
         }
 
-        setErrors({})
-        submittingRef.current = true
-        setStatus('submitting')
+        setErrors({});
+        submittingRef.current = true;
+        setStatus('submitting');
         // Not a draft while in flight: a Back mid-send must not refill the form
         // for a duplicate send. A failed send restores it below.
-        draft = {}
-        let sent = false
+        draft = {};
+        let sent = false;
 
         try {
             const res = await fetch('/', {
@@ -178,22 +178,22 @@ export default function ContactForm() {
                         String(value),
                     ]),
                 ).toString(),
-            })
+            });
             if (res.ok) {
-                sent = true
-                setStatus('success')
-                form.reset()
+                sent = true;
+                setStatus('success');
+                form.reset();
             } else {
-                setStatus('error')
+                setStatus('error');
             }
         } catch {
-            setStatus('error')
+            setStatus('error');
         } finally {
-            submittingRef.current = false
+            submittingRef.current = false;
             // On failure, edits made while sending (already in draft) win.
-            draft = sent ? {} : { ...readDraft(form), ...draft }
+            draft = sent ? {} : { ...readDraft(form), ...draft };
         }
-    }
+    };
 
     if (status === 'success') {
         return (
@@ -210,19 +210,19 @@ export default function ContactForm() {
                     Thank you for reaching out. I’ll get back to you soon.
                 </p>
             </div>
-        )
+        );
     }
 
     const inputBase =
-        'w-full rounded-lg border border-border-strong bg-background px-4 py-3 text-base text-foreground placeholder:text-muted transition-colors duration-150 focus:border-accent focus:ring-1 focus:ring-accent'
-    const labelBase = 'mb-1.5 block text-xs font-medium text-muted'
-    const errorBase = 'mt-1.5 text-xs text-red-700 dark:text-red-400'
+        'w-full rounded-lg border border-border-strong bg-background px-4 py-3 text-base text-foreground placeholder:text-muted transition-colors duration-150 focus:border-accent focus:ring-1 focus:ring-accent';
+    const labelBase = 'mb-1.5 block text-xs font-medium text-muted';
+    const errorBase = 'mt-1.5 text-xs text-red-700 dark:text-red-400';
     const requiredMarker = (
         <span className="text-red-700 dark:text-red-400" aria-hidden="true">
             {' '}
             *
         </span>
-    )
+    );
 
     return (
         <form
@@ -354,5 +354,5 @@ export default function ContactForm() {
                 </button>
             </div>
         </form>
-    )
+    );
 }

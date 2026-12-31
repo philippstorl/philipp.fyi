@@ -4,4 +4,4 @@ export const stack: string[] = [
     'React',
     'TypeScript',
     'Netlify',
-]
+];

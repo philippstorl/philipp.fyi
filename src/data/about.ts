@@ -1,19 +1,19 @@
-import { career } from '@/data/career'
-import { CURRENT_EMPLOYER, JOB_TITLE } from '@/data/employer'
-import { formatYearMonth, getCurrentRole } from '@/utils/career'
+import { career } from '@/data/career';
+import { CURRENT_EMPLOYER, JOB_TITLE } from '@/data/employer';
+import { formatYearMonth, getCurrentRole } from '@/utils/career';
 import {
     getStaffbaseTenureYears,
     getYearsOfExperience,
-} from '@/utils/experience'
+} from '@/utils/experience';
 
 export interface AboutFact {
-    label: string
-    value: string
+    label: string;
+    value: string;
 }
 
 export interface AboutData {
-    paragraphs: string[]
-    facts: AboutFact[]
+    paragraphs: string[];
+    facts: AboutFact[];
 }
 
 export const about: AboutData = {
@@ -31,4 +31,4 @@ export const about: AboutData = {
         { label: 'Focus', value: 'Full-stack · DevOps · Design' },
         { label: 'Working', value: 'Remote-first' },
     ],
-}
+};

@@ -1,8 +1,8 @@
-import { defineConfig } from 'eslint/config'
-import eslintPluginAstro from 'eslint-plugin-astro'
-import jsxA11y from 'eslint-plugin-jsx-a11y'
-import reactHooks from 'eslint-plugin-react-hooks'
-import tseslint from 'typescript-eslint'
+import { defineConfig } from 'eslint/config';
+import eslintPluginAstro from 'eslint-plugin-astro';
+import jsxA11y from 'eslint-plugin-jsx-a11y';
+import reactHooks from 'eslint-plugin-react-hooks';
+import tseslint from 'typescript-eslint';
 
 export default defineConfig(
     ...tseslint.configs.recommended,
@@ -83,4 +83,4 @@ export default defineConfig(
         // source and fail this repo's own lint rules.
         ignores: ['dist/**', '.astro/**', 'node_modules/**', '.netlify/**'],
     },
-)
+);

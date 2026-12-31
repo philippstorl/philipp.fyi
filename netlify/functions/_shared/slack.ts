@@ -5,7 +5,7 @@ export function sanitizeSlackText(text: string): string {
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/`/g, 'ˋ')
+        .replace(/`/g, 'ˋ');
 }
 
 // Truncates by code point, not `.slice()` (can split a surrogate pair), and
@@ -17,15 +17,15 @@ export function truncateForSlack(
     marker: string,
 ): string {
     // UTF-16 length is never below the code-point count.
-    if (text.length <= maxLength) return sanitizeSlackText(text)
-    let truncated = ''
-    let count = 0
+    if (text.length <= maxLength) return sanitizeSlackText(text);
+    let truncated = '';
+    let count = 0;
     for (const char of text) {
-        if (count === maxLength) return sanitizeSlackText(truncated) + marker
-        truncated += char
-        count++
+        if (count === maxLength) return sanitizeSlackText(truncated) + marker;
+        truncated += char;
+        count++;
     }
-    return sanitizeSlackText(text)
+    return sanitizeSlackText(text);
 }
 
 export async function postToSlack(
@@ -38,14 +38,14 @@ export async function postToSlack(
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ text }),
-        })
+        });
         if (!response.ok) {
             console.error(
                 errorContext,
                 `Slack responded with ${response.status} ${response.statusText}`,
-            )
+            );
         }
     } catch (error) {
-        console.error(errorContext, error)
+        console.error(errorContext, error);
     }
 }

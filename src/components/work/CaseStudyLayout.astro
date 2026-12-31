@@ -1,29 +1,29 @@
 ---
-import ImageLightbox from './ImageLightbox.astro'
-import CategoryBadge from '@/components/ui/CategoryBadge.astro'
-import JsonLd from '@/components/seo/JsonLd.astro'
-import type { WorkCategory } from '@/utils/category-colors'
-import { PROSE_CONTENT_CLASSES } from '@/utils/prose'
-import { buildCreativeWorkSchema } from '@/utils/schema'
-import { toAbsoluteUrl } from '@/utils/url'
+import ImageLightbox from './ImageLightbox.astro';
+import CategoryBadge from '@/components/ui/CategoryBadge.astro';
+import JsonLd from '@/components/seo/JsonLd.astro';
+import type { WorkCategory } from '@/utils/category-colors';
+import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
+import { buildCreativeWorkSchema } from '@/utils/schema';
+import { toAbsoluteUrl } from '@/utils/url';
 
 interface Props {
-    title: string
-    description: string
-    category: WorkCategory
-    company: string
-    role: string
-    year: string
-    tags: string[]
+    title: string;
+    description: string;
+    category: WorkCategory;
+    company: string;
+    role: string;
+    year: string;
+    tags: string[];
     /** Per-slug OG image path (e.g. "/og/work/foo.png"), reused as the schema's image */
-    ogImage?: string
+    ogImage?: string;
 }
 
 const { title, description, category, company, role, year, tags, ogImage } =
-    Astro.props
+    Astro.props;
 
-const pageUrl = toAbsoluteUrl(Astro.url.pathname, Astro.site)
-const imageUrl = ogImage ? toAbsoluteUrl(ogImage, Astro.site) : undefined
+const pageUrl = toAbsoluteUrl(Astro.url.pathname, Astro.site);
+const imageUrl = ogImage ? toAbsoluteUrl(ogImage, Astro.site) : undefined;
 const creativeWorkSchema = buildCreativeWorkSchema({
     title,
     description,
@@ -31,7 +31,7 @@ const creativeWorkSchema = buildCreativeWorkSchema({
     company,
     url: pageUrl,
     image: imageUrl,
-})
+});
 ---
 
 {/* This container's width is re-hardcoded as pixel constants in content-image-sizing.ts — keep both in sync if this class changes. */}

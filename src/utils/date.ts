@@ -5,5 +5,5 @@ export function formatBlogDate(date: Date): string {
         month: 'long',
         year: 'numeric',
         timeZone: 'UTC',
-    })
+    });
 }
