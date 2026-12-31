@@ -179,7 +179,11 @@ const handler = async (
     const blobsUrl = blobsStoreUrl(context);
 
     const store = getStore('csp-reports');
-    const webhookUrl = process.env.SLACK_WEBHOOK_URL;
+    // The Netlify CLI injects the real webhook into local runs, so a test POST
+    // would alert the production channel. Unlike NETLIFY_DEV, `serve` sets this too.
+    const webhookUrl = process.env.NETLIFY_LOCAL
+        ? undefined
+        : process.env.SLACK_WEBHOOK_URL;
 
     await Promise.all(
         reports.map(async (report) => {

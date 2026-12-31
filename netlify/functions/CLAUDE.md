@@ -36,7 +36,7 @@ Loads when you work under `netlify/functions/`. Repo-wide rules are in the root 
 ## Testing
 
 - `npm run test:functions` calls each handler with a real `Request` and a stubbed `fetch`, so nothing reaches Slack or Blobs. Set env vars through `setEnv()`. Simulate a failed Blobs write with a 4xx, because 5xx and 429 are retried with real delays.
-- **`netlify dev` pulls the dashboard's real Slack webhooks.** Export `SLACK_WEBHOOK_URL=""` and `SLACK_DEPLOY_WEBHOOK_URL=""` before any local run, or test posts reach the real channels. Set `ASTRO_DEV_BACKGROUND=1` too.
+- **`netlify dev` and `serve` pull the dashboard's real Slack webhooks.** `csp-report.ts` skips Slack when `NETLIFY_LOCAL` is set (#796), but the other two functions don't. Export `SLACK_WEBHOOK_URL=""` and `SLACK_DEPLOY_WEBHOOK_URL=""` before any local run, or their posts reach the real channels. Set `ASTRO_DEV_BACKGROUND=1` too.
 - In a git worktree, `netlify dev` bundles the main checkout's functions, not yours. Bundle the file with `esbuild` (`--bundle --platform=node --format=esm --external:@netlify/blobs`, output inside the worktree) and call the handler from a script. `getStore()` needs a fake base64 `NETLIFY_BLOBS_CONTEXT`.
 - For memory use, measure with `/usr/bin/time -l`; a JS timer misses synchronous peaks.
 

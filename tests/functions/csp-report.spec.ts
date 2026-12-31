@@ -24,7 +24,10 @@ let restoreEnv: () => void;
 test.beforeEach(() => {
     logs = quietConsole();
     fetchStub = stubFetch();
-    restoreEnv = setEnv({ SLACK_WEBHOOK_URL: SLACK_WEBHOOK });
+    restoreEnv = setEnv({
+        SLACK_WEBHOOK_URL: SLACK_WEBHOOK,
+        NETLIFY_LOCAL: undefined,
+    });
 });
 
 test.afterEach(() => {
@@ -96,6 +99,18 @@ test('stores a legacy report-uri report and posts its summary to Slack', async (
     expect(text).toContain('*Page:* https://philipp.fyi/');
     expect(text).toContain('*Disposition:* enforce');
     expect(text).toContain(BLOBS_LINK);
+});
+
+test('stores the report but skips Slack under the Netlify CLI', async () => {
+    const restoreLocal = setEnv({ NETLIFY_LOCAL: 'true' });
+    try {
+        const response = await post(JSON.stringify(legacyReport({})));
+        expect(response.status).toBe(204);
+        expect(blobWrites()).toHaveLength(1);
+        expect(fetchStub.slack).toHaveLength(0);
+    } finally {
+        restoreLocal();
+    }
 });
 
 test('normalizes a Reporting API (report-to) batch', async () => {
