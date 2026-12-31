@@ -1,21 +1,13 @@
 ---
 import WorkGrid from '@/components/work/WorkGrid.astro';
-import SectionHeader from './SectionHeader.astro';
-
-const headingId = 'work-heading';
+import HomeSection from './HomeSection.astro';
 ---
 
-<section
+<HomeSection
     id="work"
-    aria-labelledby={headingId}
-    class="mx-auto max-w-6xl px-6 py-24 md:py-32"
+    heading="Selected work"
+    href="/work/"
+    label="See all work"
 >
-    <SectionHeader
-        headingId={headingId}
-        heading="Selected work"
-        href="/work/"
-        label="See all work"
-    />
-
     <WorkGrid />
-</section>
+</HomeSection>

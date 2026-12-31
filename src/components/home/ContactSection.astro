@@ -1,21 +1,13 @@
 ---
-import SectionHeader from './SectionHeader.astro';
-
-const headingId = 'contact-heading';
+import HomeSection from './HomeSection.astro';
 ---
 
-<section
+<HomeSection
     id="contact"
-    aria-labelledby={headingId}
-    class="mx-auto max-w-6xl px-6 py-24 md:py-32"
+    heading="Let’s talk"
+    href="/contact/"
+    label="Send me a message"
 >
-    <SectionHeader
-        headingId={headingId}
-        heading="Let’s talk"
-        href="/contact/"
-        label="Send me a message"
-    />
-
     <p
         data-reveal
         class="max-w-xl text-base leading-relaxed text-muted md:text-lg"
@@ -23,4 +15,4 @@ const headingId = 'contact-heading';
         Have a question, an idea, or just want to connect? I’d love to hear from
         you.
     </p>
-</section>
+</HomeSection>

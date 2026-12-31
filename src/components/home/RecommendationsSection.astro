@@ -1,26 +1,18 @@
 ---
 import RecommendationCard from './RecommendationCard.astro';
 import { recommendations } from '@/data/recommendations';
-import SectionHeader from './SectionHeader.astro';
+import HomeSection from './HomeSection.astro';
 
 const preview = recommendations.filter((r) => r.featured).slice(0, 6);
 const totalCount = recommendations.length;
-
-const headingId = 'recommendations-heading';
 ---
 
-<section
+<HomeSection
     id="recommendations"
-    aria-labelledby={headingId}
-    class="mx-auto max-w-6xl px-6 py-24 md:py-32"
+    heading="What people I’ve worked with say"
+    href="/recommendations/"
+    label={`Read all ${totalCount} recommendations`}
 >
-    <SectionHeader
-        headingId={headingId}
-        heading="What people I’ve worked with say"
-        href="/recommendations/"
-        label={`Read all ${totalCount} recommendations`}
-    />
-
     {/* role="list" and grid-cols-1 li: see WorkGrid.astro. */}
     {preview.length > 0 && <ol
         role="list"
@@ -30,4 +22,4 @@ const headingId = 'recommendations-heading';
             <RecommendationCard recommendation={r} />
         </li>)}
     </ol>}
-</section>
+</HomeSection>

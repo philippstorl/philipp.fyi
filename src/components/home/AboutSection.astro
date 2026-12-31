@@ -1,22 +1,14 @@
 ---
 import { about } from '@/data/about';
-import SectionHeader from './SectionHeader.astro';
-
-const headingId = 'about-heading';
+import HomeSection from './HomeSection.astro';
 ---
 
-<section
+<HomeSection
     id="about"
-    aria-labelledby={headingId}
-    class="mx-auto max-w-6xl px-6 py-24 md:py-32"
+    heading="About"
+    href="/about/"
+    label="Read more about me"
 >
-    <SectionHeader
-        headingId={headingId}
-        heading="About"
-        href="/about/"
-        label="Read more about me"
-    />
-
     <div class="grid grid-cols-1 gap-12 md:grid-cols-5">
         <div data-reveal class="space-y-5 md:col-span-3">
             {about.paragraphs.map((para) => <p
@@ -45,4 +37,4 @@ const headingId = 'about-heading';
             </dl>
         </div>
     </div>
-</section>
+</HomeSection>
