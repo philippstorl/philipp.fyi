@@ -92,17 +92,15 @@ test.describe('Privacy policy page', () => {
                 name: 'People quoted on this site',
             }),
         ).toBeVisible()
-        await expect(article).toContainText(
-            'I copied the following from your recommendation on LinkedIn, not from you directly',
-        )
+        await expect(article).toContainText('from my public LinkedIn profile')
         await expect(article).toContainText(
             'Legal basis: Art. 6(1)(f) GDPR, my legitimate interest in presenting professional references',
         )
         await expect(article).toContainText(
-            'You don’t need to give a reason, and this goes beyond your right to object under Art. 21 GDPR',
+            'To have your recommendation changed or removed, use the contact form. You don’t need to give a reason.',
         )
         await expect(article).toContainText(
-            'is public on GitHub (GitHub, Inc.)',
+            'GitHub, Inc., where the site’s source code is public',
         )
         await expect(
             article.locator('a[href="/recommendations/"]'),
