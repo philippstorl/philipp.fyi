@@ -6,6 +6,7 @@ import {
     companyMetaPattern,
 } from './helpers/case-studies';
 import { h1LineCount } from './helpers/h1-line-count';
+import { getWorkCardsPerRow } from '../src/utils/work-grid';
 
 const caseStudies = [
     {
@@ -342,6 +343,46 @@ test('lowest-order case study gets the full-row card on desktop', async ({
         'href',
         '/work/storyblok-migration/',
     );
+});
+
+test('work grid rows are full for any number of case studies', () => {
+    const layout = (count: number) =>
+        Array.from({ length: count }, (_, i) => getWorkCardsPerRow(i, count));
+    expect(layout(4)).toEqual([1, 3, 3, 3]);
+    expect(layout(5)).toEqual([1, 2, 2, 2, 2]);
+    expect(layout(6)).toEqual([1, 3, 3, 3, 2, 2]);
+    expect(layout(7)).toEqual([1, 3, 3, 3, 3, 3, 3]);
+    expect(layout(8)).toEqual([1, 3, 3, 3, 2, 2, 2, 2]);
+});
+
+test('work grid rows span the full width on desktop', async ({
+    page,
+}, testInfo) => {
+    test.skip(testInfo.project.name === 'mobile', 'Every card is full-width');
+    for (const path of ['/', '/work/']) {
+        await page.goto(path);
+        const { grid, rows } = await page
+            .locator('ol:has(> li > article a[href^="/work/"])')
+            .evaluate((ol) => {
+                const rows = new Map<number, number>();
+                for (const li of ol.children as Iterable<HTMLElement>) {
+                    const right = li.offsetLeft + li.offsetWidth;
+                    rows.set(
+                        li.offsetTop,
+                        Math.max(rows.get(li.offsetTop) ?? 0, right),
+                    );
+                }
+                const { offsetLeft, offsetWidth } = ol as HTMLElement;
+                return {
+                    grid: offsetLeft + offsetWidth,
+                    rows: [...rows.values()],
+                };
+            });
+        expect(rows.length, path).toBeGreaterThan(1);
+        for (const right of rows) {
+            expect(Math.abs(right - grid), path).toBeLessThanOrEqual(1);
+        }
+    }
 });
 
 test('homepage work card covers stay lazy, unlike /work/', async ({ page }) => {

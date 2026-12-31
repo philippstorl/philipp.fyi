@@ -1,3 +1,5 @@
+import type { WorkCardsPerRow } from '@/utils/work-grid';
+
 // Sizing for case-study prose figures (CaseStudyLayout.astro's max-w-3xl
 // px-6 container). Below 768px the container is fluid, not capped-width.
 // Constants are px at the default 16px font size; anything that is rem in the
@@ -242,24 +244,31 @@ export function fixedWidthFigureSizing(width: number): FigureSizing {
 const WORK_GRID_CAP_PX = 1104; // max-w-6xl (1152px) minus 2x px-6 (48px)
 const WORK_GRID_CAP_BREAKPOINT = 1152;
 const WORK_GRID_PADDING_PX = 48;
-const WORK_GRID_COLUMN_BREAKPOINT = 768; // Tailwind `md`: grid-cols-1 -> md:grid-cols-3
+const WORK_GRID_COLUMN_BREAKPOINT = 768; // Tailwind `md`: one card per row -> two or three
 const WORK_GRID_GAP_PX = 16; // gap-4
 
-/** 1 column below `md` (768px), 3 columns above, capped at the container's 1152px. */
-export function workCardCoverSizing(): Pick<FigureSizing, 'sizes' | 'widths'> {
-    const threeColCappedWidth = Math.round(
-        (WORK_GRID_CAP_PX - 2 * WORK_GRID_GAP_PX) / 3,
+/**
+ * One card per row below `md` (768px), `cardsPerRow` above, capped at the container's 1152px.
+ * The wide card's cover is hidden from `md` up, so it takes the three-per-row sizing.
+ */
+export function workCardCoverSizing(
+    cardsPerRow: WorkCardsPerRow,
+): Pick<FigureSizing, 'sizes' | 'widths'> {
+    const columns = cardsPerRow === 2 ? 2 : 3;
+    const gapsPx = (columns - 1) * WORK_GRID_GAP_PX;
+    const multiColCappedWidth = Math.round(
+        (WORK_GRID_CAP_PX - gapsPx) / columns,
     );
-    const threeColFluidExpr = `calc((100vw - ${toEm(WORK_GRID_PADDING_PX + 2 * WORK_GRID_GAP_PX)}) / 3)`;
+    const multiColFluidExpr = `calc((100vw - ${toEm(WORK_GRID_PADDING_PX + gapsPx)}) / ${columns})`;
     const oneColFluidExpr = `calc(100vw - ${toEm(WORK_GRID_PADDING_PX)})`;
 
     const sizes = buildSizesAttr(
         [
             {
                 minWidth: WORK_GRID_CAP_BREAKPOINT,
-                expr: toEm(threeColCappedWidth),
+                expr: toEm(multiColCappedWidth),
             },
-            { minWidth: WORK_GRID_COLUMN_BREAKPOINT, expr: threeColFluidExpr },
+            { minWidth: WORK_GRID_COLUMN_BREAKPOINT, expr: multiColFluidExpr },
         ],
         oneColFluidExpr,
     );
@@ -270,7 +279,7 @@ export function workCardCoverSizing(): Pick<FigureSizing, 'sizes' | 'widths'> {
         WORK_GRID_COLUMN_BREAKPOINT - WORK_GRID_PADDING_PX;
 
     const widths = mergeCloseWidths([
-        ...widthLadder(threeColCappedWidth),
+        ...widthLadder(multiColCappedWidth),
         ...widthLadder(oneColCappedWidth),
     ]);
 
