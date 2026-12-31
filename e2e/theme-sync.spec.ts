@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { expectThemeColor } from './helpers/theme-color';
+import { clickNavLink } from './helpers/mobile-nav';
 
 const pressedButton = (page: Page) =>
     page.locator('[data-theme-value][aria-pressed="true"]');
@@ -25,12 +26,7 @@ test.describe('Theme sync across tabs (issue #503)', () => {
         );
         await expectThemeColor(page, 'dark');
 
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/principles/"]:visible').click();
-        await expect(page).toHaveURL('/principles/');
+        await clickNavLink(page, '/principles/');
         await expect(pressedButton(page)).toHaveAttribute(
             'data-theme-value',
             'dark',

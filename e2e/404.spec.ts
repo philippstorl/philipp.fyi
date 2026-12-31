@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { navItems } from '../src/data/navigation';
+import { clickNavLink } from './helpers/mobile-nav';
 
 test.describe('404 page', () => {
     test('unknown route serves the 404 page', async ({ page }) => {
@@ -98,12 +99,7 @@ test.describe('404 page under a section URL (issue #548)', () => {
         page,
     }) => {
         await page.goto('/work/nope/');
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/about/"]:visible').click();
-        await expect(page).toHaveURL('/about/');
+        await clickNavLink(page, '/about/');
 
         for (const nav of [
             'nav[aria-label="Main navigation"]',

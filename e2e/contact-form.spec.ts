@@ -5,6 +5,7 @@ import {
     gotoAndWaitForContactFormHydration,
     waitForContactFormHydration,
 } from './helpers/contact-form';
+import { clickNavLink } from './helpers/mobile-nav';
 
 test.describe('Contact form', () => {
     test('submitting with empty fields shows inline errors and focuses the first invalid field', async ({
@@ -228,15 +229,9 @@ test.describe('Contact form', () => {
 
     test('a failed submission shows the error banner', async ({ page }) => {
         await gotoAndWaitForContactFormHydration(page);
-        await page.route('/', (route) =>
-            route.request().method() === 'POST'
-                ? route.fulfill({ status: 500, body: 'error' })
-                : route.continue(),
-        );
+        await stubContactPost(page, 500);
 
-        await page.locator('#contact-name').fill('Test User');
-        await page.locator('#contact-email').fill('test@example.com');
-        await page.locator('#contact-message').fill('Hello there');
+        await fillContactForm(page);
         await page.locator(CONTACT_SUBMIT_SELECTOR).click();
 
         await expect(
@@ -248,15 +243,9 @@ test.describe('Contact form', () => {
         page,
     }) => {
         await gotoAndWaitForContactFormHydration(page);
-        await page.route('/', (route) =>
-            route.request().method() === 'POST'
-                ? route.fulfill({ status: 500, body: 'error' })
-                : route.continue(),
-        );
+        await stubContactPost(page, 500);
 
-        await page.locator('#contact-name').fill('Test User');
-        await page.locator('#contact-email').fill('test@example.com');
-        await page.locator('#contact-message').fill('Hello there');
+        await fillContactForm(page);
         await page.locator(CONTACT_SUBMIT_SELECTOR).click();
         const sendError = page
             .getByRole('alert')
@@ -293,9 +282,7 @@ test.describe('Contact form', () => {
             await route.fulfill({ status: 500, body: 'error' });
         });
 
-        await page.locator('#contact-name').fill('Test User');
-        await page.locator('#contact-email').fill('test@example.com');
-        await page.locator('#contact-message').fill('Hello there');
+        await fillContactForm(page);
         const submit = page.locator(CONTACT_SUBMIT_SELECTOR);
         await submit.focus();
         await page.keyboard.press('Enter');
@@ -331,9 +318,7 @@ test.describe('Contact form', () => {
             return route.fulfill({ status: 200, body: 'ok' });
         });
 
-        await page.locator('#contact-name').fill('Test User');
-        await page.locator('#contact-email').fill('test@example.com');
-        await page.locator('#contact-message').fill('Hello there');
+        await fillContactForm(page);
         await page.locator(CONTACT_SUBMIT_SELECTOR).click();
 
         const confirmation = page.getByRole('status').filter({
@@ -384,14 +369,8 @@ test.describe('Contact form', () => {
         page,
     }) => {
         await gotoAndWaitForContactFormHydration(page);
-        await page.route('/', (route) =>
-            route.request().method() === 'POST'
-                ? route.fulfill({ status: 200, body: 'ok' })
-                : route.continue(),
-        );
-        await page.locator('#contact-name').fill('Test User');
-        await page.locator('#contact-email').fill('test@example.com');
-        await page.locator('#contact-message').fill('Hello there');
+        await stubContactPost(page, 200);
+        await fillContactForm(page);
         await page.locator(CONTACT_SUBMIT_SELECTOR).click();
         await expect(
             page.getByRole('status').filter({ hasText: 'Message sent.' }),
@@ -440,14 +419,8 @@ test.describe('Contact form', () => {
         page,
     }) => {
         await gotoAndWaitForContactFormHydration(page);
-        await page.route('/', (route) =>
-            route.request().method() === 'POST'
-                ? route.fulfill({ status: 500, body: 'error' })
-                : route.continue(),
-        );
-        await page.locator('#contact-name').fill('Test User');
-        await page.locator('#contact-email').fill('test@example.com');
-        await page.locator('#contact-message').fill('Hello there');
+        await stubContactPost(page, 500);
+        await fillContactForm(page);
         await page.locator(CONTACT_SUBMIT_SELECTOR).click();
         await expect(
             page.getByRole('alert').filter({ hasText: 'Something went wrong' }),
@@ -475,9 +448,7 @@ test.describe('Contact form', () => {
             await postHeld;
             return route.fulfill({ status: 200, body: 'ok' });
         });
-        await page.locator('#contact-name').fill('Test User');
-        await page.locator('#contact-email').fill('test@example.com');
-        await page.locator('#contact-message').fill('Hello there');
+        await fillContactForm(page);
         await page.locator(CONTACT_SUBMIT_SELECTOR).click();
         await expect(page.locator(CONTACT_SUBMIT_SELECTOR)).toHaveText(
             'Sending…',
@@ -555,10 +526,7 @@ async function leaveViaWorkNavAndGoBack(page: Page) {
     await page.evaluate(() => {
         (window as MarkedWindow).softNavMarker = true;
     });
-    const mobileToggle = page.locator('#nav-toggle');
-    if (await mobileToggle.isVisible()) await mobileToggle.click();
-    await page.locator('nav a[href="/work/"]:visible').click();
-    await expect(page).toHaveURL('/work/');
+    await clickNavLink(page, '/work/');
     await page.goBack();
     await expect(page).toHaveURL('/contact/');
     await waitForContactFormHydration(page);
@@ -603,10 +571,18 @@ async function recordContactPosts(page: Page) {
     return posts;
 }
 
-async function fillContactForm(page: Page, email = 'jane@example.com') {
-    await page.locator('#contact-name').fill('Jane');
+async function stubContactPost(page: Page, status: number) {
+    await page.route('/', (route) =>
+        route.request().method() === 'POST'
+            ? route.fulfill({ status, body: 'stub' })
+            : route.continue(),
+    );
+}
+
+async function fillContactForm(page: Page, email = 'test@example.com') {
+    await page.locator('#contact-name').fill('Test User');
     await page.locator('#contact-email').fill(email);
-    await page.locator('#contact-message').fill('Hello');
+    await page.locator('#contact-message').fill('Hello there');
 }
 
 // A valid send afterwards proves the interception works, and a blocked click
@@ -622,9 +598,9 @@ async function expectOnlyTheValidSendPosted(page: Page, posts: Request[]) {
     ).toEqual({
         'form-name': 'contact',
         'bot-field': '',
-        name: 'Jane',
-        email: 'jane@example.com',
-        message: 'Hello',
+        name: 'Test User',
+        email: 'test@example.com',
+        message: 'Hello there',
     });
 }
 

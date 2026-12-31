@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { expectMainLinkOpens } from './helpers/links';
 import { h1LineCount } from './helpers/h1-line-count';
 
 test.describe('Recommendations page', () => {
@@ -51,24 +52,9 @@ test.describe('Recommendations page', () => {
     });
 
     test('links to About, Principles, and Work', async ({ page }) => {
-        await page.goto('/recommendations/');
-
-        const aboutLink = page.locator('main a[href="/about/"]');
-        await expect(aboutLink).toBeVisible();
-        await aboutLink.click();
-        await expect(page).toHaveURL('/about/');
-
-        await page.goto('/recommendations/');
-        const principlesLink = page.locator('main a[href="/principles/"]');
-        await expect(principlesLink).toBeVisible();
-        await principlesLink.click();
-        await expect(page).toHaveURL('/principles/');
-
-        await page.goto('/recommendations/');
-        const workLink = page.locator('main a[href="/work/"]');
-        await expect(workLink).toBeVisible();
-        await workLink.click();
-        await expect(page).toHaveURL('/work/');
+        await expectMainLinkOpens(page, '/recommendations/', '/about/');
+        await expectMainLinkOpens(page, '/recommendations/', '/principles/');
+        await expectMainLinkOpens(page, '/recommendations/', '/work/');
     });
 
     test('interlink cards have a separated accessible name, not a run-on', async ({

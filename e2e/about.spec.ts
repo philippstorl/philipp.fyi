@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { expectMainLinkOpens } from './helpers/links';
 import { career } from '../src/data/career';
 import { getCaseStudySlugs } from '../src/utils/career';
 
@@ -234,26 +235,9 @@ test.describe('About page', () => {
     });
 
     test('links to Work, Principles, and Recommendations', async ({ page }) => {
-        await page.goto('/about/');
-
-        const workLink = page.locator('main a[href="/work/"]');
-        await expect(workLink).toBeVisible();
-        await workLink.click();
-        await expect(page).toHaveURL('/work/');
-
-        await page.goto('/about/');
-        const principlesLink = page.locator('main a[href="/principles/"]');
-        await expect(principlesLink).toBeVisible();
-        await principlesLink.click();
-        await expect(page).toHaveURL('/principles/');
-
-        await page.goto('/about/');
-        const recommendationsLink = page.locator(
-            'main a[href="/recommendations/"]',
-        );
-        await expect(recommendationsLink).toBeVisible();
-        await recommendationsLink.click();
-        await expect(page).toHaveURL('/recommendations/');
+        await expectMainLinkOpens(page, '/about/', '/work/');
+        await expectMainLinkOpens(page, '/about/', '/principles/');
+        await expectMainLinkOpens(page, '/about/', '/recommendations/');
     });
 
     test('interlink card labels keep their arrow and stay inside the card', async ({

@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import { navItems } from '../src/data/navigation';
 import { pages } from '../scripts/contrast-pages.mjs';
 import { expectThemeColor } from './helpers/theme-color';
+import { clickNavLink, skipUnlessMobileNav } from './helpers/mobile-nav';
 
 // Sets the browser's default font size the way a user's settings do, which
 // rem-based media queries (Tailwind's breakpoints) scale with. The session
@@ -108,42 +109,22 @@ test.describe('Navigation', () => {
 
     test('Work nav link leads to /work/', async ({ page }) => {
         await page.goto('/');
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/work/"]:visible').click();
-        await expect(page).toHaveURL('/work/');
+        await clickNavLink(page, '/work/');
     });
 
     test('Principles nav link leads to /principles/', async ({ page }) => {
         await page.goto('/');
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/principles/"]:visible').click();
-        await expect(page).toHaveURL('/principles/');
+        await clickNavLink(page, '/principles/');
     });
 
     test('About nav link leads to /about/', async ({ page }) => {
         await page.goto('/');
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/about/"]:visible').click();
-        await expect(page).toHaveURL('/about/');
+        await clickNavLink(page, '/about/');
     });
 
     test('Contact nav link leads to /contact/', async ({ page }) => {
         await page.goto('/');
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/contact/"]:visible').click();
-        await expect(page).toHaveURL('/contact/');
+        await clickNavLink(page, '/contact/');
     });
 
     test('active nav link updates after client-side navigation', async ({
@@ -160,12 +141,7 @@ test.describe('Navigation', () => {
             mobileNav.locator('a[href="/recommendations/"]'),
         ).toHaveAttribute('aria-current', 'page');
 
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/about/"]:visible').click();
-        await expect(page).toHaveURL('/about/');
+        await clickNavLink(page, '/about/');
 
         await expect(desktopNav.locator('a[href="/about/"]')).toHaveAttribute(
             'aria-current',
@@ -258,12 +234,7 @@ test.describe('Navigation', () => {
         await expect(mobileWork).toHaveAttribute('aria-current', 'true');
 
         // Client-side updates across soft navigations (header is persisted).
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/work/"]:visible').click();
-        await expect(page).toHaveURL('/work/');
+        await clickNavLink(page, '/work/');
         await expect(desktopWork).toHaveAttribute('aria-current', 'page');
         await expect(mobileWork).toHaveAttribute('aria-current', 'page');
 
@@ -272,11 +243,7 @@ test.describe('Navigation', () => {
         await expect(desktopWork).toHaveAttribute('aria-current', 'true');
         await expect(mobileWork).toHaveAttribute('aria-current', 'true');
 
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/about/"]:visible').click();
-        await expect(page).toHaveURL('/about/');
+        await clickNavLink(page, '/about/');
         await expect(desktopWork).not.toHaveAttribute('aria-current');
         await expect(mobileWork).not.toHaveAttribute('aria-current');
     });
@@ -386,12 +353,7 @@ test.describe('Navigation', () => {
         await page.getByRole('button', { name: 'Dark mode' }).click();
         await expectThemeColor(page, 'dark');
 
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/principles/"]:visible').click();
-        await expect(page).toHaveURL('/principles/');
+        await clickNavLink(page, '/principles/');
         await expectThemeColor(page, 'dark');
 
         await page.reload();
@@ -722,12 +684,7 @@ test.describe('Navigation', () => {
         await page.getByRole('button', { name: 'Dark mode' }).click();
         await expect(page.locator('html')).toHaveClass(/dark/);
 
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/principles/"]:visible').click();
-        await expect(page).toHaveURL('/principles/');
+        await clickNavLink(page, '/principles/');
         await expect(page.locator('html')).toHaveClass(/dark/);
         await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
     });
@@ -760,12 +717,7 @@ test.describe('Navigation', () => {
         ).toHaveAttribute('aria-pressed', 'true');
 
         // The unsaved choice must survive a client-side navigation too.
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/principles/"]:visible').click();
-        await expect(page).toHaveURL('/principles/');
+        await clickNavLink(page, '/principles/');
         await expect(html).not.toHaveClass(/dark/);
         await expectThemeColor(page, 'light');
     });
@@ -791,12 +743,7 @@ test.describe('Navigation', () => {
         await page.getByRole('button', { name: 'Light mode' }).click();
         await expect(html).not.toHaveClass(/dark/);
 
-        const mobileToggle = page.locator('#nav-toggle');
-        if (await mobileToggle.isVisible()) {
-            await mobileToggle.click();
-        }
-        await page.locator('nav a[href="/principles/"]:visible').click();
-        await expect(page).toHaveURL('/principles/');
+        await clickNavLink(page, '/principles/');
         await expect(html).not.toHaveClass(/dark/);
         await expectThemeColor(page, 'light');
     });
@@ -806,10 +753,7 @@ test.describe('Navigation', () => {
     }) => {
         await page.goto('/');
         const mobileToggle = page.locator('#nav-toggle');
-        test.skip(
-            !(await mobileToggle.isVisible()),
-            'mobile-only nav toggle not visible on this viewport',
-        );
+        await skipUnlessMobileNav(page);
 
         await mobileToggle.click();
         await expect(page.locator('#mobile-nav')).toBeVisible();
@@ -826,10 +770,7 @@ test.describe('Navigation', () => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.goto('/about/');
         const mobileToggle = page.locator('#nav-toggle');
-        test.skip(
-            !(await mobileToggle.isVisible()),
-            'mobile-only nav toggle not visible on this viewport',
-        );
+        await skipUnlessMobileNav(page);
         const scrollY = () => page.evaluate(() => window.scrollY);
         await page.evaluate(() => window.scrollTo(0, 500));
         expect(await scrollY()).toBe(500);
@@ -871,10 +812,7 @@ test.describe('Navigation', () => {
     test('mobile nav closes when clicking outside it', async ({ page }) => {
         await page.goto('/');
         const mobileToggle = page.locator('#nav-toggle');
-        test.skip(
-            !(await mobileToggle.isVisible()),
-            'mobile-only nav toggle not visible on this viewport',
-        );
+        await skipUnlessMobileNav(page);
 
         await mobileToggle.click();
         await expect(page.locator('#mobile-nav')).toBeVisible();
@@ -890,10 +828,7 @@ test.describe('Navigation', () => {
     }) => {
         await page.goto('/');
         const mobileToggle = page.locator('#nav-toggle');
-        test.skip(
-            !(await mobileToggle.isVisible()),
-            'mobile-only nav toggle not visible on this viewport',
-        );
+        await skipUnlessMobileNav(page);
         test.skip(
             !(await page.evaluate(() => 'CloseWatcher' in window)),
             'needs CloseWatcher',
@@ -938,10 +873,7 @@ test.describe('Navigation', () => {
     }) => {
         await page.goto('/');
         const mobileToggle = page.locator('#nav-toggle');
-        test.skip(
-            !(await mobileToggle.isVisible()),
-            'mobile-only nav toggle not visible on this viewport',
-        );
+        await skipUnlessMobileNav(page);
 
         const backdrop = page.locator('#mobile-nav-backdrop');
         await expect(backdrop).toBeHidden();
@@ -1243,10 +1175,7 @@ test.describe('Navigation', () => {
     }) => {
         await page.goto('/');
         const mobileToggle = page.locator('#nav-toggle');
-        test.skip(
-            !(await mobileToggle.isVisible()),
-            'mobile-only nav toggle not visible on this viewport',
-        );
+        await skipUnlessMobileNav(page);
 
         await mobileToggle.click();
         await expect(page.locator('#mobile-nav')).toBeVisible();
@@ -1284,10 +1213,7 @@ test.describe('Navigation', () => {
         // caching the originals would toggle inert on stale ones.
         await page.goto('/');
         const mobileToggle = page.locator('#nav-toggle');
-        test.skip(
-            !(await mobileToggle.isVisible()),
-            'mobile-only nav toggle not visible on this viewport',
-        );
+        await skipUnlessMobileNav(page);
 
         await mobileToggle.click();
         await page.locator('nav a[href="/about/"]:visible').click();
@@ -1355,10 +1281,7 @@ test.describe('Navigation', () => {
     }) => {
         await page.goto('/');
         const mobileToggle = page.locator('#nav-toggle');
-        test.skip(
-            !(await mobileToggle.isVisible()),
-            'mobile-only nav toggle not visible on this viewport',
-        );
+        await skipUnlessMobileNav(page);
 
         await mobileToggle.click();
         await page.locator('nav a[href="/about/"]:visible').click();
@@ -1440,10 +1363,7 @@ test.describe('Navigation', () => {
     }) => {
         await page.goto('/about/');
         const mobileToggle = page.locator('#nav-toggle');
-        test.skip(
-            !(await mobileToggle.isVisible()),
-            'mobile-only nav toggle not visible on this viewport',
-        );
+        await skipUnlessMobileNav(page);
         const skipLink = page.locator('#skip-link');
         const logo = page.getByRole('link', { name: 'Philipp Storl, home' });
 
