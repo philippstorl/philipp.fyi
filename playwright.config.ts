@@ -4,7 +4,7 @@ export default defineConfig({
     testDir: './e2e',
 
     // Contrast checks run separately via playwright.contrast.config.ts —
-    // report-only, not part of the pass/fail test suite. See CLAUDE.md.
+    // report-only, not part of the pass/fail test suite. See .claude/rules/testing.md.
     testIgnore: '**/contrast.spec.ts',
     globalSetup: './e2e/global-setup.ts',
 
@@ -31,7 +31,7 @@ export default defineConfig({
         reuseExistingServer: !process.env.CI,
         timeout: 60_000,
         // Without this, Astro daemonizes `astro dev` in agentic envs and
-        // orphans it, corrupting later builds' Vite cache (CLAUDE.md).
+        // orphans it, corrupting later builds' Vite cache (.claude/rules/testing.md).
         env: { ASTRO_DEV_BACKGROUND: '1' },
     },
 

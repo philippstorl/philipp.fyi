@@ -352,7 +352,7 @@ for (const page of pages) {
     }
 }
 
-// data-reveal blocks (CLAUDE.md's scroll-reveal bullet): a transition-*
+// data-reveal blocks (.claude/rules/motion.md): a transition-*
 // utility outranks the reveal's @layer base transition, so the block pops in
 // instead of fading, and the reveal's transform re-anchors a fixed descendant.
 const voidElements = new Set(
@@ -413,7 +413,7 @@ const headings = {
     ogCover: 'Case-study OG cards without their cover panel:',
     classes:
         'Classes with no rule in the CSS their page loads (typo, or an unknown Tailwind utility/variant?):',
-    reveal: "data-reveal blocks with a transition-* class or a fixed descendant (see CLAUDE.md's scroll-reveal bullet):",
+    reveal: 'data-reveal blocks with a transition-* class or a fixed descendant (see .claude/rules/motion.md):',
     urls: 'Same-origin URLs with no built file behind them (typo, missing trailing slash, or a page/asset that no longer builds?):',
 };
 let failed = false;

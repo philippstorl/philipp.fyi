@@ -14,7 +14,7 @@ interface FigureSizing {
     width: number;
     sizes: string;
     widths: number[];
-    /** Astro `<Image>` layout mode — see the `full-width` vs `constrained` bullet in CLAUDE.md. */
+    /** Astro `<Image>` layout mode — see .claude/rules/images.md. */
     layout: 'full-width' | 'constrained';
 }
 

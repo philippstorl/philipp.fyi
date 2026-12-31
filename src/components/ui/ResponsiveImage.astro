@@ -6,18 +6,18 @@ import { Image } from 'astro:assets';
 // rule) so ResponsiveFigure.astro shares this exact union instead of a hand-copy.
 export type ResponsiveImageSizing =
     | {
-          /** Fixed-width image, default 1x/2x/3x — narrow it for a small source (see CLAUDE.md). */
+          /** Fixed-width image, default 1x/2x/3x — narrow it for a small source (see .claude/rules/images.md). */
           densities?: (number | `${number}x`)[];
           sizes?: never;
           widths?: never;
       }
     | {
           densities?: never;
-          /** Image whose width changes across breakpoints — see CLAUDE.md. */
+          /** Image whose width changes across breakpoints — see .claude/rules/images.md. */
           sizes: string;
           /** Explicit srcset widths — Astro's `layout="constrained"` default only covers 1x/2x of `width`, under-resolving a custom `sizes` string's larger tiers. */
           widths: number[];
-          /** `full-width` fills its current container at every breakpoint; `constrained` never grows past `width` — see CLAUDE.md's `layout="full-width"` bullet. */
+          /** `full-width` fills its current container at every breakpoint; `constrained` never grows past `width` — see .claude/rules/images.md. */
           layout: 'full-width' | 'constrained';
       };
 

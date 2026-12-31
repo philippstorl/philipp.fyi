@@ -32,7 +32,7 @@ jobs:
                   # Any tracked file that .gitignore ignores fails, so .gitignore is the
                   # one list of local/generated paths (issue #493). .npmrc stays allowed
                   # because it isn't in .gitignore: the repo commits it for
-                  # engine-strict and strict-allow-scripts (CLAUDE.md's Node 26 bullet).
+                  # engine-strict and strict-allow-scripts (.claude/rules/ci-deps.md).
                   forbidden=$(git ls-files --cached --ignored --exclude-standard)
                   if [ -n "$forbidden" ]; then
                     echo "Forbidden tracked files found:"
@@ -109,7 +109,7 @@ jobs:
                   cache: "npm"
             - run: npm ci
             # Full audit, dev dependencies included (issue #490): a high in
-            # dev tooling blocks CI too. See CLAUDE.md's check:audit bullet
+            # dev tooling blocks CI too. See .claude/rules/ci-deps.md
             # for handling one with no non-breaking fix.
             - run: npm run check:audit
 
@@ -196,7 +196,7 @@ jobs:
                   cache: "npm"
             - run: npm ci
             - run: npx playwright install chromium
-            # This check is intentionally report-only (see CLAUDE.md /
+            # This check is intentionally report-only (see .claude/rules/testing.md /
             # issue #149) — never let an infra hiccup here fail the build.
             - run: npm run test:contrast
               continue-on-error: true

@@ -14,7 +14,7 @@ test.describe('Blog page', () => {
     test('shows heading and the "coming soon" empty state', async ({
         page,
     }) => {
-        // All posts are draft: true (CLAUDE.md) -- fails once one publishes,
+        // All posts are draft: true (.claude/rules/content.md) -- fails once one publishes,
         // the signal to add slug-page coverage.
         await page.goto('/blog/');
         await expect(

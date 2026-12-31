@@ -1,14 +1,17 @@
 # Learnings
 
-A dated, append-only log of what was discovered while working on this repo — the history and reasoning that neither of the other two mechanisms keeps. Standing rules and conventions belong in [CLAUDE.md](CLAUDE.md) (kept current there via the `doc-sync` skill); feedback about working style belongs in Claude's own cross-session memory. This file is for context that doesn't rise to either: a decision and why, a dead end, an open question, or domain knowledge about the tooling itself rather than the site.
+A dated, append-only log of what was discovered while working on this repo — the history and reasoning that neither of the other two mechanisms keeps. Standing rules and conventions belong in [CLAUDE.md](CLAUDE.md) or `.claude/rules/` (kept current there via the `doc-sync` skill); feedback about working style belongs in Claude's own cross-session memory. This file is for context that doesn't rise to either: a decision and why, a dead end, an open question, or domain knowledge about the tooling itself rather than the site.
 
-Entries are added by hand or with the `log-learning` skill. A new session only gets a bounded digest of it (see [CLAUDE.md](CLAUDE.md)'s Learnings section), so read this file directly for older entries.
+Entries are added by hand or with the `log-learning` skill. A new session only gets a bounded digest of it (see [agent-tooling.md](.claude/rules/agent-tooling.md)), so read this file directly for older entries.
 
 ## Open questions
 
-- Whether `preflight/SKILL.md` should stop restating CLAUDE.md's command list verbatim (flagged by `self-review` on 2026-06-25) — redundant but arguably more robust against either file being edited in isolation; undecided.
-
 ## Log
+
+### 2026-12-31
+
+- **Agent docs were cut and split by path** (issue #794). `CLAUDE.md` had grown to 243 KB, past its size from before #305's trim, because each change appended its story and nothing pushed back. Topic rules now sit in `.claude/rules/` and load only for matching files, and `check:agent-docs` caps every file. The old texts are at commit 7352c33c. LEARNINGS.md entries before this date that point to a CLAUDE.md bullet mean that version. Rejected: moving the old text to an archive file, since git already keeps it, and `@imports`, which load at startup and save nothing.
+- This also settles the open question about `preflight` restating CLAUDE.md's command list: CLAUDE.md keeps the bare commands, the skill keeps the conditions and fixes.
 
 ### 2026-12-30
 

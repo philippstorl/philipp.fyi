@@ -266,7 +266,7 @@ html {
 
 /*
     Makes <Image layout="full-width"> fill its container -- not the
-    image.responsiveStyles flag on purpose, see CLAUDE.md (layer-order
+    image.responsiveStyles flag on purpose, see .claude/rules/images.md (layer-order
     conflict with WorkCard's h-full utility).
 */
 @layer base {

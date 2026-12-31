@@ -59,15 +59,15 @@
         # security.csp (an auto-generated, hash-only meta CSP) hardens most
         # of what actually matters, but NOT everything: it can't cover
         # BaseLayout.astro's own <head> content (the dark-mode script), only
-        # what Astro places in <body>. See CLAUDE.md's security.csp bullet
+        # what Astro places in <body>. See .claude/rules/csp-headers.md
         # for the full mechanism, why 'unsafe-inline' must stay here
         # regardless, and the ClientRouter compatibility caveat.
         # Never add a hash or nonce to script-src/style-src here: per CSP
         # Level 2+ either one disables that directive's 'unsafe-inline'
         # (npm run check:csp fails on it, issue #544).
         # — img-src scoped to 'self' data: only (https: dropped) — no
-        #   content currently loads an external image; see CLAUDE.md's
-        #   img-src bullet. npm run check:csp fails on any built image or
+        #   content currently loads an external image; see
+        #   .claude/rules/csp-headers.md. npm run check:csp fails on any built image or
         #   media URL this blocks. Widen back to include https: if a case
         #   study ever needs a real external image.
         # — Analytics is Netlify Analytics (server-side, from request logs),

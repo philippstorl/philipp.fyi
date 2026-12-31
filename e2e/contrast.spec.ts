@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pages, themes, resultFileName } from '../scripts/contrast-pages.mjs';
 
 // Report-only axe scan; check-contrast.mjs aggregates (own runner, not
-// `npm test` -- CLAUDE.md). contrast-results/ cleared by global-setup.ts, not here.
+// `npm test` -- .claude/rules/testing.md). contrast-results/ cleared by global-setup.ts, not here.
 
 const outDir = path.join(process.cwd(), 'contrast-results');
 
