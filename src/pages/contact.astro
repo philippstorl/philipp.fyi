@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/layout/Header.astro';
 import Main from '@/components/layout/Main.astro';
-import Footer from '@/components/layout/Footer.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import SocialIcon from '@/components/ui/SocialIcon.astro';
 import NewTabIndicator from '@/components/ui/NewTabIndicator.astro';
@@ -22,7 +20,6 @@ const contactLinkLabels: Record<HeroLink['icon'], string> = {
     {...staticPageMeta('contact')}
     description={`Get in touch with Philipp Storl, ${JOB_TITLE} based in the Chemnitz / Leipzig area, Germany.`}
 >
-    <Header />
     <Main>
         <PageHeader eyebrow="Get in touch" title="Contact">
             Have a question, an idea, or just want to connect? I’d love to hear
@@ -62,5 +59,4 @@ const contactLinkLabels: Record<HeroLink['icon'], string> = {
             </div>
         </div>
     </Main>
-    <Footer />
 </BaseLayout>

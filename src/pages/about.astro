@@ -1,9 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/layout/Header.astro';
 import Main from '@/components/layout/Main.astro';
-import Footer from '@/components/layout/Footer.astro';
 import CareerTimeline from '@/components/about/CareerTimeline.astro';
 import InterlinkRow from '@/components/ui/InterlinkRow.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
@@ -16,7 +14,6 @@ import { staticPageMeta } from '@/data/static-pages';
 ---
 
 <BaseLayout {...staticPageMeta('about')} description={getDefaultDescription()}>
-    <Header />
     <Main>
         <PageHeader eyebrow="Who I am" title="About">
             Philipp Storl, {JOB_TITLE} at {CURRENT_EMPLOYER.name}, based in the
@@ -95,5 +92,4 @@ import { staticPageMeta } from '@/data/static-pages';
             />
         </div>
     </Main>
-    <Footer />
 </BaseLayout>

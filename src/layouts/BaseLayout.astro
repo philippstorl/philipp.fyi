@@ -11,6 +11,8 @@ import { SITE_NAME, getDefaultDescription } from '@/data/site';
 import { JOB_TITLE } from '@/data/employer';
 import { toAbsoluteUrl } from '@/utils/url';
 import { getPublishedEntries } from '@/utils/collections';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
 import ScrollReveal from '@/components/layout/ScrollReveal.astro';
 
 interface Props {
@@ -191,7 +193,9 @@ const ogImageAlt =
         >
             Skip to main content
         </a>
+        <Header />
         <slot />
+        <Footer />
         <ScrollReveal />
     </body>
 </html>

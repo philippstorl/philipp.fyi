@@ -1,9 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/layout/Header.astro';
 import Main from '@/components/layout/Main.astro';
-import Footer from '@/components/layout/Footer.astro';
 import InterlinkRow from '@/components/ui/InterlinkRow.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import { staticPageMeta } from '@/data/static-pages';
@@ -22,7 +20,6 @@ const description = `${principles.length} things I hold close: how I think about
     description={description}
     preloadMonoFont
 >
-    <Header />
     <Main>
         <PageHeader eyebrow="How I work" title="Principles">
             These aren’t principles I wrote down once and then tried to follow.
@@ -82,5 +79,4 @@ const description = `${principles.length} things I hold close: how I think about
             />
         </div>
     </Main>
-    <Footer />
 </BaseLayout>

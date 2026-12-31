@@ -1,9 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Header from '@/components/layout/Header.astro';
 import Main from '@/components/layout/Main.astro';
-import Footer from '@/components/layout/Footer.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
 import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
 import { getPublishedBlogPosts } from '@/utils/blog-posts';
@@ -41,7 +39,6 @@ const blogPostingSchema = buildBlogPostingSchema({
     articlePublishedTime={date.toISOString()}
     preloadMonoFont
 >
-    <Header />
     <Main class="mx-auto max-w-3xl px-6 py-24">
         <JsonLd data={blogPostingSchema} />
         <a
@@ -87,5 +84,4 @@ const blogPostingSchema = buildBlogPostingSchema({
             </a>
         </div>
     </Main>
-    <Footer />
 </BaseLayout>
