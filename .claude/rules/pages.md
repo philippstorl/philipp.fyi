@@ -11,7 +11,7 @@ paths:
 
 ## Reuse these
 
-- `SectionHeader.astro`: heading plus CTA row of a homepage section. Derive one `headingId` constant for it and the section's `aria-labelledby`.
+- `HomeSection.astro`: the shell of a homepage section, with heading, CTA link and content (slot). It derives the heading's id from `id`.
 - `PageHeader.astro`: eyebrow, `<h1>` and intro (slot) of a dedicated page.
 - `InterlinkRow.astro`: the three cards linking About, Work, Principles and Recommendations to each other. A fifth page means a new entry on all four, and a wider grid. `/contact/` and `/privacy/` are left out on purpose.
 - `WorkGrid.astro`: the case-study grid, on the homepage and `/work/`.

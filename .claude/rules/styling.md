@@ -31,7 +31,7 @@ paths:
 - Flat, border-only design: no `shadow-*`, and no `ring-*` as decoration.
 - A clickable card next to static tiles needs a different resting state, not only a hover. `InterlinkCard.astro` uses an accent tint that deepens on hover.
 - `font-display` headings are `font-bold`, also in prose (`PROSE_CONTENT_CLASSES`). The contact form's success message and the decorative 404 numeral are not headings and stay lighter.
-- Quiet CTA and back links (`SectionHeader.astro`, "All work") are `text-accent` at rest. Card titles and the logo turn accent only on hover.
+- Quiet CTA and back links (`HomeSection.astro`, "All work") are `text-accent` at rest. Card titles and the logo turn accent only on hover.
 
 ## Focus and forced colors
 

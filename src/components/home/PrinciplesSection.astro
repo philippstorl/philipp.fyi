@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import PrincipleCard from './PrincipleCard.astro';
-import SectionHeader from './SectionHeader.astro';
+import HomeSection from './HomeSection.astro';
 
 // Sort by entry.id — the filename prefix (01-, 02-, …) determines order.
 // To reorder: rename the file. No frontmatter to touch.
@@ -11,22 +11,14 @@ const all = (await getCollection('principles')).sort((a, b) =>
 
 const preview = all.slice(0, 6);
 const totalCount = all.length;
-
-const headingId = 'principles-heading';
 ---
 
-<section
+<HomeSection
     id="principles"
-    aria-labelledby={headingId}
-    class="mx-auto max-w-6xl px-6 py-24 md:py-32"
+    heading="Principles I actually use"
+    href="/principles/"
+    label={`Browse all ${totalCount} principles`}
 >
-    <SectionHeader
-        headingId={headingId}
-        heading="Principles I actually use"
-        href="/principles/"
-        label={`Browse all ${totalCount} principles`}
-    />
-
     {/* role="list" and grid-cols-1 li: see WorkGrid.astro. */}
     {preview.length > 0 && <ol
         role="list"
@@ -36,4 +28,4 @@ const headingId = 'principles-heading';
             <PrincipleCard entry={entry} />
         </li>)}
     </ol>}
-</section>
+</HomeSection>
