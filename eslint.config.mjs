@@ -63,7 +63,7 @@ export default defineConfig(
     },
 
     // Blocks inline style attrs, uncovered by the hash-only style-src CSP
-    // (CLAUDE.md). .tsx-only -- .astro case covered above; keep both in sync.
+    // (.claude/rules/csp-headers.md). .tsx-only -- .astro case covered above; keep both in sync.
     {
         files: ['**/*.tsx'],
         rules: {

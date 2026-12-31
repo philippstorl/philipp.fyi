@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Separate from playwright.config.ts so `npm test` never picks up this
-// report-only check (CLAUDE.md). Single project — contrast doesn't vary by viewport.
+// report-only check (.claude/rules/testing.md). Single project — contrast doesn't vary by viewport.
 export default defineConfig({
     testDir: './e2e',
     testMatch: '**/contrast.spec.ts',

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expectedResultFileNames } from './contrast-pages.mjs';
 
-// Aggregates axe-core contrast results into a report (see CLAUDE.md).
+// Aggregates axe-core contrast results into a report (see .claude/rules/testing.md).
 // Report-only on violations, but exits 1 if the scan itself is incomplete.
 
 const root = path.resolve(import.meta.dirname, '..');

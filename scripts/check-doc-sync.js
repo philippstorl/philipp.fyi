@@ -154,7 +154,7 @@ for (let i = 0; i < parts.length; i++) {
 }
 
 const docPattern =
-    /(^|\/)(README\.md|CLAUDE\.md)$|^\.claude\/skills\/[^/]+\/SKILL\.md$/;
+    /(^|\/)(README\.md|CLAUDE\.md)$|^\.claude\/(skills\/[^/]+\/SKILL|rules\/.+)\.md$/;
 // An allowlist, not "everything but docs + an ignore list": no ignore list anticipates untracked scratch
 // files (e.g. a root-level measure.mjs), and each false nudge continues the turn.
 const sourcePattern =
@@ -169,7 +169,7 @@ const docsChanged = changed.some(
 
 if (sourceChanged && !docsChanged) {
     const message =
-        'Source changed without a README.md/CLAUDE.md/SKILL.md update — consider running the doc-sync skill before finishing.';
+        'Source changed without a README.md/CLAUDE.md/.claude/rules/SKILL.md update — consider running the doc-sync skill before finishing.';
     console.log(
         JSON.stringify({
             systemMessage: message,

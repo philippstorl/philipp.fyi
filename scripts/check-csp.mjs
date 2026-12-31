@@ -258,7 +258,7 @@ const scriptSourceProblems = (sources, where) =>
         .filter((token) => unsafeScriptSources.test(token))
         .map(
             (token) =>
-                `${where} allows ${token}, which lets an injected <script src> run (see CLAUDE.md's script-src bullet, #335)`,
+                `${where} allows ${token}, which lets an injected <script src> run (see .claude/rules/csp-headers.md, #335)`,
         );
 const unsafeScriptProblems = new Set();
 for (const directives of [['script-src-elem', 'script-src'], ['script-src']]) {

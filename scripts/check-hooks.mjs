@@ -142,6 +142,9 @@ try {
         );
     const commit = (cwd, ...files) => {
         for (const [file, content] of files) {
+            fs.mkdirSync(path.dirname(path.join(cwd, file)), {
+                recursive: true,
+            });
             fs.writeFileSync(path.join(cwd, file), content);
         }
         gitIn(cwd, 'add', '-A');
@@ -155,6 +158,8 @@ try {
     expectSilence('committed source change, already nudged', subdir, stop);
     commit(dir, ['src/c.ts', 'export {}\n'], ['README.md', '# c\n']);
     expectSilence('committed source and docs change', subdir, stop);
+    commit(dir, ['src/c2.ts', 'export {}\n'], ['.claude/rules/a.md', '# a\n']);
+    expectSilence('committed source and rule change', subdir, stop);
     gitIn(dir, 'switch', '-q', '-c', 'side');
     commit(dir, ['src/side.ts', 'export {}\n']);
     gitIn(dir, 'switch', '-q', '-');
