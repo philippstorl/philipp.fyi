@@ -13,7 +13,6 @@ export interface PersonSchema {
     sameAs: string[];
 }
 
-/** Person schema for the homepage — name, jobTitle, worksFor, and sameAs (social profile URLs). */
 export function buildPersonSchema(url: string, image: string): PersonSchema {
     return {
         '@context': 'https://schema.org',
@@ -97,7 +96,6 @@ export interface BlogPostingSchemaParams {
     image: string;
 }
 
-/** BlogPosting schema for a blog post page. */
 export function buildBlogPostingSchema(
     params: BlogPostingSchemaParams,
 ): BlogPostingSchema {

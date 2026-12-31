@@ -273,7 +273,6 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react';
         // updateCaption() assigns it, not loading="lazy", whose margin varies.
         for (const { alt } of slides) {
             const slide = document.createElement('div');
-            // Utilities, not the scoped <style>: script-built nodes lack its data-astro-cid.
             slide.className =
                 'lightbox-slide flex h-full w-full shrink-0 snap-center snap-always items-center justify-center';
             const img = document.createElement('img');

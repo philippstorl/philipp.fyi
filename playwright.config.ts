@@ -10,7 +10,6 @@ export default defineConfig({
 
     fullyParallel: true,
 
-    // Fail the build on CI if test.only is left in
     forbidOnly: !!process.env.CI,
 
     retries: process.env.CI ? 1 : 0,

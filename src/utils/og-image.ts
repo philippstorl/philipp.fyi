@@ -192,7 +192,6 @@ function buildCategoryRowNode(
     };
 }
 
-// Plain-text top label used when there's no category badge.
 function buildPlainLabelNode(label: string): SatoriTemplateNode {
     return {
         type: 'div',
@@ -242,7 +241,6 @@ function buildTemplate(
                 position: 'relative',
             },
             children: [
-                // Left accent bar
                 {
                     type: 'div',
                     props: {
@@ -256,7 +254,6 @@ function buildTemplate(
                         },
                     },
                 },
-                // Main content
                 {
                     type: 'div',
                     props: {
@@ -269,9 +266,7 @@ function buildTemplate(
                                 : '64px 80px',
                         },
                         children: [
-                            // Category / page label
                             labelNode,
-                            // Title — grows to fill available space
                             {
                                 type: 'div',
                                 props: {
@@ -289,7 +284,6 @@ function buildTemplate(
                                     children: title,
                                 },
                             },
-                            // Footer
                             {
                                 type: 'div',
                                 props: {
