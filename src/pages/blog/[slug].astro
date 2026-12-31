@@ -3,6 +3,9 @@ import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Main from '@/components/layout/Main.astro';
 import JsonLd from '@/components/seo/JsonLd.astro';
+import BackLink from '@/components/ui/BackLink.astro';
+import TagList from '@/components/ui/TagList.astro';
+import { PAGE_H1_CLASSES } from '@/utils/shared-classes';
 import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
 import { getPublishedBlogPosts } from '@/utils/blog-posts';
 import { stripContentExtension } from '@/utils/slug';
@@ -41,12 +44,7 @@ const blogPostingSchema = buildBlogPostingSchema({
 >
     <Main class="mx-auto max-w-3xl px-6 py-24">
         <JsonLd data={blogPostingSchema} />
-        <a
-            href="/blog/"
-            class="mb-12 inline-flex items-center gap-1.5 text-sm text-accent"
-        >
-            <span aria-hidden="true">←</span> All posts
-        </a>
+        <BackLink href="/blog/" class="mb-12">All posts</BackLink>
 
         <header class="mt-10 mb-12">
             <time
@@ -55,18 +53,10 @@ const blogPostingSchema = buildBlogPostingSchema({
             >
                 {formatBlogDate(date)}
             </time>
-            <h1
-                class="mb-6 font-display text-3xl leading-tight font-bold tracking-tight break-words text-foreground min-[23.4375rem]:text-4xl md:text-5xl"
-            >
+            <h1 class={PAGE_H1_CLASSES}>
                 {title}
             </h1>
-            <ul class="flex flex-wrap gap-2" aria-label="Topics">
-                {tags.map((tag) => <li
-                    class="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted"
-                >
-                    {tag}
-                </li>)}
-            </ul>
+            <TagList tags={tags} size="md" class="gap-2" aria-label="Topics" />
         </header>
 
         <hr class="mb-12 border-border" />
@@ -76,12 +66,7 @@ const blogPostingSchema = buildBlogPostingSchema({
         </article>
 
         <div class="mt-20 border-t border-border pt-10">
-            <a
-                href="/blog/"
-                class="inline-flex items-center gap-1.5 text-sm text-accent"
-            >
-                <span aria-hidden="true">←</span> All posts
-            </a>
+            <BackLink href="/blog/">All posts</BackLink>
         </div>
     </Main>
 </BaseLayout>

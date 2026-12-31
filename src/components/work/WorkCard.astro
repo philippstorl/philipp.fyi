@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { ArrowRight } from 'lucide-react';
+import TagList from '@/components/ui/TagList.astro';
 import CategoryBadge from '@/components/ui/CategoryBadge.astro';
 import { workCardCoverSizing } from '@/utils/content-image-sizing';
 import { stripContentExtension } from '@/utils/slug';
@@ -98,13 +99,7 @@ const { sizes, widths } = workCardCoverSizing(cardsPerRow);
         </p>
 
         <div class="flex items-end justify-between gap-4">
-            <ul class="flex flex-wrap gap-1.5">
-                {tags.map((tag) => <li
-                    class="rounded-full border border-border px-2.5 py-0.5 font-mono text-xs text-muted"
-                >
-                    {tag}
-                </li>)}
-            </ul>
+            <TagList tags={tags} class="gap-1.5" />
             <ArrowRight
                 size={16}
                 strokeWidth={1.75}

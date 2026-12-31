@@ -1,4 +1,6 @@
 ---
+import { PAGE_H1_CLASSES } from '@/utils/shared-classes';
+
 interface Props {
     eyebrow: string;
     title: string;
@@ -9,9 +11,7 @@ const { eyebrow, title } = Astro.props;
 
 <div class="mx-auto max-w-3xl px-6 pt-24 pb-16 md:pt-32">
     <p class="mb-4 text-sm font-medium text-muted">{eyebrow}</p>
-    <h1
-        class="mb-6 font-display text-3xl leading-tight font-bold tracking-tight break-words text-foreground min-[23.4375rem]:text-4xl md:text-5xl"
-    >
+    <h1 class={PAGE_H1_CLASSES}>
         {title}
     </h1>
     <p class="text-lg leading-relaxed text-muted">

@@ -2,7 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Main from '@/components/layout/Main.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
-import NewTabIndicator from '@/components/ui/NewTabIndicator.astro';
+import ExternalLink from '@/components/ui/ExternalLink.astro';
 import { staticPageMeta } from '@/data/static-pages';
 import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
 ---
@@ -61,12 +61,8 @@ import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
                     </li>
                     <li>
                         Recipients:
-                        <a
-                            href="https://www.netlify.com/privacy/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            >Netlify, Inc.<NewTabIndicator
-                        /></a
+                        <ExternalLink href="https://www.netlify.com/privacy/"
+                            >Netlify, Inc.</ExternalLink
                         >, which stores form submissions on my behalf as a
                         processor (Netlify Forms). Netlify checks every
                         submission for spam with Akismet, a service of
@@ -106,12 +102,8 @@ import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
                     <li>
                         Retention: Netlify doesn’t publish a fixed period for
                         these logs. Under
-                        <a
-                            href="https://www.netlify.com/privacy/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            >its privacy policy<NewTabIndicator
-                        /></a
+                        <ExternalLink href="https://www.netlify.com/privacy/"
+                            >its privacy policy</ExternalLink
                         >, it keeps personal data only as long as needed for the
                         purpose it was collected for, or as long as the law
                         requires, weighing how sensitive the data is and the
@@ -151,13 +143,10 @@ import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
                     <li>
                         Retention: on this site’s Netlify plan, the figures I
                         can see cover the last 7 days, per
-                        <a
+                        <ExternalLink
                             href="https://docs.netlify.com/manage/monitoring/real-user-monitoring/"
-                            target="_blank"
-                            rel="noopener noreferrer"
                             >Netlify’s Real User Monitoring
-                            documentation<NewTabIndicator
-                        /></a
+                            documentation</ExternalLink
                         >. Netlify doesn’t publish a separate period for the
                         underlying records, so the same criteria as for the
                         hosting logs above apply.
@@ -260,24 +249,17 @@ import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
                     transferred outside the European Economic Area, Netlify
                     relies on the Standard Contractual Clauses and/or the
                     EU-U.S. Data Privacy Framework as a safeguard. See
-                    <a
-                        href="https://www.netlify.com/privacy/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >Netlify’s privacy policy<NewTabIndicator
-                    /></a>
+                    <ExternalLink href="https://www.netlify.com/privacy/"
+                        >Netlify’s privacy policy</ExternalLink
+                    >
                     for details. Akismet, the spam filter Netlify runs on
                     contact form submissions, is operated by Automattic Inc.,
                     also based in the United States. Netlify engages Akismet as
                     a sub-processor, and Automattic relies on the Standard
                     Contractual Clauses for transfers from the European Economic
                     Area; see
-                    <a
-                        href="https://automattic.com/privacy/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >Automattic’s privacy policy<NewTabIndicator
-                    /></a
+                    <ExternalLink href="https://automattic.com/privacy/"
+                        >Automattic’s privacy policy</ExternalLink
                     >.
                 </p>
                 <p>
@@ -286,12 +268,9 @@ import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
                     transfers Slack relies on the EU-U.S. Data Privacy Framework
                     (through its parent company Salesforce) and the Standard
                     Contractual Clauses; see
-                    <a
+                    <ExternalLink
                         href="https://slack.com/trust/privacy/privacy-policy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >Slack’s privacy policy<NewTabIndicator
-                    /></a
+                        >Slack’s privacy policy</ExternalLink
                     >.
                 </p>
                 <p>
@@ -300,12 +279,8 @@ import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
                     in the United States. For those transfers Google relies on
                     the EU-U.S. Data Privacy Framework, under which Google LLC
                     is certified, and the Standard Contractual Clauses; see
-                    <a
-                        href="https://policies.google.com/privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >Google’s privacy policy<NewTabIndicator
-                    /></a
+                    <ExternalLink href="https://policies.google.com/privacy"
+                        >Google’s privacy policy</ExternalLink
                     >.
                 </p>
                 <p>
@@ -313,12 +288,9 @@ import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
                     based in the United States. GitHub is certified under the
                     EU-U.S. Data Privacy Framework and otherwise relies on the
                     Standard Contractual Clauses; see
-                    <a
+                    <ExternalLink
                         href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >GitHub’s privacy statement<NewTabIndicator
-                    /></a
+                        >GitHub’s privacy statement</ExternalLink
                     >.
                 </p>
 
@@ -359,13 +331,10 @@ import { PROSE_CONTENT_CLASSES } from '@/utils/prose';
                     <a href="/contact/">contact form</a>. You also have the
                     right to lodge a complaint with a supervisory authority, in
                     particular the
-                    <a
-                        href="https://www.datenschutz.sachsen.de/"
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    <ExternalLink href="https://www.datenschutz.sachsen.de/"
                         >Sächsische Datenschutz- und
-                        Transparenzbeauftragte<NewTabIndicator
-                    /></a>
+                        Transparenzbeauftragte</ExternalLink
+                    >
                     (the data protection authority for Saxony, Germany, where
                     I’m based), or the authority in your own country of
                     residence.

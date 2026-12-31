@@ -1,5 +1,6 @@
 ---
 paths:
+    - "src/utils/shared-classes.ts"
     - "src/**/*.{astro,tsx,css}"
     - "src/utils/{prose,category-colors}.ts"
     - "scripts/{check-color-copies,check-dist,dist-html}.mjs"
@@ -44,9 +45,9 @@ paths:
 - Touch targets are 44×44px: `size-11`, `h-11 w-11`, or `min-h-11` on padded pills (#119, #497).
 - Form fields stay `text-base`. Below 16px iOS zooms on focus (#151).
 - Breakpoints and media queries written by hand use `rem`, not `px`, so they follow a larger browser font like Tailwind's do (#549).
-- `PageHeader.astro`'s `<h1>`, and the case-study and blog ones, step down below `min-[23.4375rem]:` so "Recommendations" stays on one line at 320px (#513, #674).
+- The page `<h1>`s (`PAGE_H1_CLASSES`) step down below `min-[23.4375rem]:` so "Recommendations" stays on one line at 320px (#513, #674).
 
 ## Template whitespace
 
 - `compressHTML: true` in `astro.config.mjs` and `astroCompressHTML: "html"` in `.prettierrc.json` belong together (#297). A line break beside a tag renders as a space.
-- Write `{label}<NewTabIndicator />` with no space, or a gap shows before the following punctuation.
+- Write `>label</ExternalLink>` with no space around the label, or a gap shows before the following punctuation.

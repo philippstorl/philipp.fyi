@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Main from '@/components/layout/Main.astro';
 import InitialsAvatar from '@/components/ui/InitialsAvatar.astro';
 import InterlinkRow from '@/components/ui/InterlinkRow.astro';
-import NewTabIndicator from '@/components/ui/NewTabIndicator.astro';
+import ExternalLink from '@/components/ui/ExternalLink.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import { recommendations } from '@/data/recommendations';
 import { LINKEDIN_URL } from '@/data/social';
@@ -20,13 +20,10 @@ import { PROSE_BLOCKQUOTE_CLASSES } from '@/utils/prose';
             Recommendations from colleagues, managers, direct reports, and
             external partners I’ve worked with over the years, collected
             from{' '}
-            <a
+            <ExternalLink
                 href={`${LINKEDIN_URL}details/recommendations/`}
-                target="_blank"
-                rel="noopener noreferrer"
                 class="text-accent underline underline-offset-2 hover:no-underline"
-            >
-                LinkedIn<NewTabIndicator /></a
+                >LinkedIn</ExternalLink
             >{', unedited except for formatting and American spelling.'}
         </PageHeader>
 
