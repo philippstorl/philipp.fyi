@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Main from '@/components/layout/Main.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import SocialIcon from '@/components/ui/SocialIcon.astro';
-import NewTabIndicator from '@/components/ui/NewTabIndicator.astro';
+import ExternalLink from '@/components/ui/ExternalLink.astro';
 import ContactForm from '@/components/ui/ContactForm';
 import { JOB_TITLE } from '@/data/employer';
 import { hero, type HeroLink } from '@/data/hero';
@@ -47,15 +47,12 @@ const contactLinkLabels: Record<HeroLink['icon'], string> = {
             <ContactForm client:load />
 
             <div class="mt-10 flex flex-wrap items-center gap-3">
-                {hero.links.map((link) => <a
+                {hero.links.map((link) => <ExternalLink
                     href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong px-5 py-2.5 text-sm font-medium text-foreground transition-colors duration-150 hover:border-accent hover:text-accent"
-                >
-                    <SocialIcon icon={link.icon} size={15} />
-                    {contactLinkLabels[link.icon]}<NewTabIndicator />
-                </a>)}
+                    ><SocialIcon icon={link.icon} size={15} />
+                    {contactLinkLabels[link.icon]}</ExternalLink
+                >)}
             </div>
         </div>
     </Main>

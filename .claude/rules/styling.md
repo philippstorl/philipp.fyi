@@ -49,4 +49,4 @@ paths:
 ## Template whitespace
 
 - `compressHTML: true` in `astro.config.mjs` and `astroCompressHTML: "html"` in `.prettierrc.json` belong together (#297). A line break beside a tag renders as a space.
-- Write `{label}<NewTabIndicator />` with no space, or a gap shows before the following punctuation.
+- Write `>label</ExternalLink>` with no space around the label, or a gap shows before the following punctuation.

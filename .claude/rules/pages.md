@@ -16,7 +16,7 @@ paths:
 - `InterlinkRow.astro`: the three cards linking About, Work, Principles and Recommendations to each other. A fifth page means a new entry on all four, and a wider grid. `/contact/` and `/privacy/` are left out on purpose.
 - `WorkGrid.astro`: the case-study grid, on the homepage and `/work/`.
 - `InitialsAvatar.astro`: the no-photo avatar. `CategoryBadge.astro`: the category pill.
-- `NewTabIndicator.astro`: goes after the text of every `target="_blank"` link. Icon-only links append `NEW_TAB_SUFFIX` to their `aria-label`.
+- `ExternalLink.astro`: every text link that opens a new tab. It sets `target` and `rel` and adds the "(opens in a new tab)" text. Icon-only links append `NEW_TAB_SUFFIX` to their `aria-label`.
 - `PROSE_CONTENT_CLASSES` (`src/utils/prose.ts`): long-form article wrapper. `/recommendations/` uses only `PROSE_BLOCKQUOTE_CLASSES` on purpose. Its hover underline must stay `prose-a:hover:`; reversed, hovering the article strips every underline (#339).
 - `toAbsoluteUrl()`, `stripContentExtension()` and `getPublishedEntries()`: absolute URLs, entry slugs, and published entries. Don't inline them.
 - `LINKEDIN_URL` and `GITHUB_URL` (`src/data/social.ts`) are the only copies of the profile URLs.

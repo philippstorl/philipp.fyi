@@ -1,6 +1,6 @@
 ---
 import SocialIcon from '@/components/ui/SocialIcon.astro';
-import NewTabIndicator from '@/components/ui/NewTabIndicator.astro';
+import ExternalLink from '@/components/ui/ExternalLink.astro';
 import { CURRENT_EMPLOYER } from '@/data/employer';
 import { hero } from '@/data/hero';
 ---
@@ -30,13 +30,10 @@ import { hero } from '@/data/hero';
         <p class="text-lg leading-relaxed text-muted">
             {hero.subheading}
             <br />
-            {hero.employerLead}{' '}<a
+            {hero.employerLead}{' '}<ExternalLink
                 href={CURRENT_EMPLOYER.url}
-                target="_blank"
-                rel="noopener noreferrer"
                 class="text-accent underline underline-offset-2 hover:no-underline"
-                >{CURRENT_EMPLOYER.name}<NewTabIndicator
-            /></a
+                >{CURRENT_EMPLOYER.name}</ExternalLink
             >{`, ${hero.description}`}
             <br />
             {hero.experienceTagline}
@@ -47,14 +44,11 @@ import { hero } from '@/data/hero';
     <div
         class="animate-fade-up flex flex-wrap items-center gap-3 [animation-delay:300ms]"
     >
-        {hero.links.map((link) => <a
+        {hero.links.map((link) => <ExternalLink
             href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
             class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-strong px-5 py-2.5 text-sm font-medium text-foreground transition-colors duration-150 hover:border-accent hover:text-accent"
-        >
-            <SocialIcon icon={link.icon} size={15} />
-            {link.label}<NewTabIndicator />
-        </a>)}
+            ><SocialIcon icon={link.icon} size={15} />
+            {link.label}</ExternalLink
+        >)}
     </div>
 </section>
