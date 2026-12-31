@@ -40,7 +40,7 @@ paths:
 
 ## Dependabot
 
-- Bumps wait 3 days, and npm majors 10, so a compromised release can be pulled first (#667). Security updates skip that.
+- Bumps wait 3 days, and npm majors 7, so a compromised release can be pulled first (#667). Security updates skip that.
 - TypeScript majors are ignored until `@astrojs/check` and `typescript-eslint` allow version 7 (#756).
 
 ## TypeScript, lint and format

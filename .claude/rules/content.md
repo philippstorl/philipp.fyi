@@ -33,6 +33,7 @@ To add an entry, use the `add-content` skill, which lists the tests to update.
 - A job change touches `src/data/employer.ts` (name, URL, title), `career.ts` (close the old role, add the new one), the employer clause in `about.ts`, and the titles in `e2e/home.spec.ts` and `e2e/about.spec.ts`.
 - Name the current employer only through `CURRENT_EMPLOYER` and the title through `JOB_TITLE`. Name Staffbase only where the copy is about that work (#717).
 - `getYearsOfExperience()` counts to the build date. `getStaffbaseTenureYears()` is fixed at 8; don't round it up. Case-study frontmatter can't run code, so its `8` is typed: after a date change, search `src/content/` and `e2e/` for `8 years` and `eight years`.
+- Staffbase employment ended in 2026-09 (`career.ts`), while `brand-evolution.mdx` describes the handover in June 2026. Both are right; don't align them.
 - `getDefaultDescription()` (`src/data/site.ts`) is the shared description for the homepage, `/about/`, the feed and the fallback.
 
 ## MDX pitfalls

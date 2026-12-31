@@ -26,6 +26,16 @@ const docs = files.filter((file) => path.basename(file) === 'CLAUDE.md');
 if (!docs.includes('CLAUDE.md')) problems.push('CLAUDE.md is missing');
 if (rules.length === 0) problems.push(`no rules found in ${RULES_DIR}`);
 
+// Per alternative, so one renamed file in a brace list isn't hidden by its siblings.
+function expandBraces(glob) {
+    const match = /^(.*?)\{([^{}]*)\}(.*)$/.exec(glob);
+    if (!match) return [glob];
+    const [, before, choices, after] = match;
+    return choices
+        .split(',')
+        .flatMap((choice) => expandBraces(`${before}${choice}${after}`));
+}
+
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 for (const file of [...docs, ...rules]) {
@@ -59,8 +69,10 @@ for (const file of rules) {
         const glob = line
             .replace(/^\s*-\s*/, '')
             .replace(/^(["'])(.*)\1$/, '$2');
-        if (!files.some((tracked) => path.matchesGlob(tracked, glob))) {
-            problems.push(`${file}: "${glob}" matches no file`);
+        for (const pattern of expandBraces(glob)) {
+            if (!files.some((tracked) => path.matchesGlob(tracked, pattern))) {
+                problems.push(`${file}: "${pattern}" matches no file`);
+            }
         }
     }
 }

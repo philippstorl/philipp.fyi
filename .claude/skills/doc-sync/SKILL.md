@@ -8,7 +8,7 @@ description: Check whether README.md, CLAUDE.md or a .claude/rules/ file needs u
 ## Procedure
 
 1. Get the diff: `git diff` for the working tree, or `git diff <merge-base>...HEAD` on a branch.
-2. Search the docs for what changed (`grep -rn <name> README.md CLAUDE.md .claude netlify/functions/CLAUDE.md`) and fix or delete what's no longer true.
+2. Search the docs for what changed (`git grep -n <name> -- '*.md' ':!LEARNINGS.md'`, which skips the copies in `.claude/worktrees/`) and fix or delete what's no longer true.
 3. Check the diff against this list and make the edits.
 4. Run `npm run check:agent-docs`.
 5. If nothing needs updating, say so and why.

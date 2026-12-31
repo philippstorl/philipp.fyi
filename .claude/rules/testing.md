@@ -32,7 +32,7 @@ paths:
 
 ## Accessibility scans
 
-- `e2e/a11y.spec.ts` is blocking: no violations, no allowlist (#519). Keep the `best-practice` tag, which catches a page without `<Main>`. It sees pages as first loaded, so an overlay needs its own scan.
+- `e2e/a11y.spec.ts` is blocking: no violations, no allowlist (#519). Keep the `best-practice` tag, which catches a page without `<Main>`. It sees pages as first loaded, so an overlay needs its own scan. It also misses a broken `<label htmlFor>` on the contact form, because axe accepts the `placeholder` as a label.
 - The contrast scan only reports, for text contrast in both themes. axe has no rule for borders and icons (WCAG 1.4.11), so check those by hand.
 - An allowlist entry matches axe's exact selector. Give the element an `id` first, so the selector stays stable.
 - axe's `incomplete` results count as findings (#340). Keep `normalizeNoneColorChannels()`: axe can't parse the `none` channel in Tailwind's neutral colors. Call `AxeBuilder.options()` before `withRules()`.
