@@ -1,4 +1,10 @@
 import { test, expect } from '@playwright/test'
+import {
+    caseStudyCompanies,
+    caseStudyCompany,
+    caseStudyCount,
+    companyMetaPattern,
+} from './helpers/case-studies'
 import { h1LineCount } from './helpers/h1-line-count'
 
 const caseStudies = [
@@ -26,19 +32,19 @@ const caseStudies = [
         year: '2020–2026',
         role: 'Senior Web Developer to Principal Web Developer',
     },
-]
+].map((entry) => ({ ...entry, company: caseStudyCompany(entry.slug) }))
 
-for (const { slug, title, year, role } of caseStudies) {
+for (const { slug, title, year, role, company } of caseStudies) {
     test(`case study: ${slug} renders correctly`, async ({ page }) => {
         await page.goto(`/work/${slug}/`)
         await expect(page.getByRole('heading', { level: 1 })).toContainText(
             title,
         )
         const header = page.locator('#main-content header')
-        await expect(header).toContainText(`Staffbase, · ${year}`)
+        await expect(header).toContainText(`${company}, · ${year}`)
         // Read after the title, shown above it (#759).
         const h1 = header.getByRole('heading', { level: 1 })
-        const meta = header.getByText(/^Staffbase/)
+        const meta = header.getByText(companyMetaPattern(company))
         expect(
             await h1.evaluate(
                 (h, m) =>
@@ -53,6 +59,15 @@ for (const { slug, title, year, role } of caseStudies) {
             (await h1.boundingBox())!.y,
         )
         await expect(header).toContainText(`Role: ${role}`)
+        const schema = JSON.parse(
+            (await page
+                .locator('script[type="application/ld+json"]')
+                .textContent()) ?? '',
+        )
+        expect(schema.sourceOrganization).toEqual({
+            '@type': 'Organization',
+            name: company,
+        })
         // Exact names keep the decorative "←" out of them; NVDA reads it as
         // "left arrow" (issue #500).
         const main = page.locator('#main-content')
@@ -110,7 +125,6 @@ test('case study JSON-LD is a CreativeWork with an ISO year and absolute URLs', 
         '@type': 'CreativeWork',
         // The front matter year is "2018–2026", which isn't a valid ISO 8601 date.
         datePublished: '2018',
-        sourceOrganization: { '@type': 'Organization', name: 'Staffbase' },
         url: 'https://philipp.fyi/work/brand-evolution/',
         image: 'https://philipp.fyi/og/work/brand-evolution.png',
     })
@@ -349,6 +363,20 @@ test.describe('Work page', () => {
         ).toBeVisible()
         const cards = page.locator('main article')
         await expect(cards).toHaveCount(4)
+    })
+
+    test('intro names the company only while every case study shares one', async ({
+        page,
+    }) => {
+        await page.goto('/work/')
+        const [onlyCompany, ...others] = caseStudyCompanies
+        const origin =
+            onlyCompany && others.length === 0
+                ? ` from my time at ${onlyCompany}`
+                : ''
+        await expect(page.locator('main h1 + p')).toHaveText(
+            `${caseStudyCount} projects${origin}, across engineering, design, and leadership, each with the decisions and trade-offs behind it.`,
+        )
     })
 
     test('has no skipped heading levels between the h1 and the card titles', async ({
