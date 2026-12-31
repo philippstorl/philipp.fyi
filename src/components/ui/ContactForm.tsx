@@ -31,7 +31,7 @@ function validateField(
 
 // focus() alone won't scroll a partly visible field in Firefox/WebKit, which
 // can leave it under the sticky header (WCAG 2.4.11).
-function focusIntoView(el: HTMLElement | null) {
+function focusIntoView(el: HTMLElement | null | undefined) {
     if (!el) return;
     el.focus({ preventScroll: true });
     el.scrollIntoView({
@@ -42,7 +42,10 @@ function focusIntoView(el: HTMLElement | null) {
     });
 }
 
+// In form order: the first invalid one gets focus.
 const FIELDS = ['name', 'email', 'message'] as const;
+
+type FieldElement = HTMLInputElement | HTMLTextAreaElement;
 
 function validate(data: FormData): FieldErrors {
     const errors: FieldErrors = {};
@@ -69,9 +72,13 @@ function readDraft(form: HTMLFormElement): typeof draft {
 }
 
 export default function ContactForm() {
-    const nameInputRef = useRef<HTMLInputElement>(null);
-    const emailInputRef = useRef<HTMLInputElement>(null);
-    const messageInputRef = useRef<HTMLTextAreaElement>(null);
+    const fieldsRef = useRef<
+        Partial<Record<keyof FieldErrors, FieldElement | null>>
+    >({});
+    const setFieldRef =
+        (field: keyof FieldErrors) => (el: FieldElement | null) => {
+            fieldsRef.current[field] = el;
+        };
     const successRef = useRef<HTMLDivElement>(null);
     const [status, setStatus] = useState<FormStatus>('idle');
     const [errors, setErrors] = useState<FieldErrors>({});
@@ -98,16 +105,8 @@ export default function ContactForm() {
     // the fields don't flash empty. Text typed pre-hydration fired no onChange,
     // so it wins and seeds the draft instead.
     useLayoutEffect(() => {
-        const fieldRefs: Record<
-            keyof FieldErrors,
-            React.RefObject<HTMLInputElement | HTMLTextAreaElement | null>
-        > = {
-            name: nameInputRef,
-            email: emailInputRef,
-            message: messageInputRef,
-        };
         for (const field of FIELDS) {
-            const el = fieldRefs[field].current;
+            const el = fieldsRef.current[field];
             const saved = draft[field];
             if (!el) continue;
             if (el.value) draft[field] = el.value;
@@ -123,15 +122,13 @@ export default function ContactForm() {
     useEffect(() => {
         if (!focusOnNextErrorRef.current) return;
         focusOnNextErrorRef.current = false;
-        if (errors.name) focusIntoView(nameInputRef.current);
-        else if (errors.email) focusIntoView(emailInputRef.current);
-        else if (errors.message) focusIntoView(messageInputRef.current);
+        const firstInvalid = FIELDS.find((field) => errors[field]);
+        if (firstInvalid) focusIntoView(fieldsRef.current[firstInvalid]);
     }, [errors]);
 
     // Clears a field's error as soon as it's corrected, not just non-empty.
     const handleFieldChange =
-        (field: keyof FieldErrors) =>
-        (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        (field: keyof FieldErrors) => (e: React.ChangeEvent<FieldElement>) => {
             draft[field] = e.target.value;
             if (!errors[field] || validateField(field, e.target.value)) return;
             setErrors((prev) => {
@@ -259,7 +256,7 @@ export default function ContactForm() {
                         {requiredMarker}
                     </label>
                     <input
-                        ref={nameInputRef}
+                        ref={setFieldRef('name')}
                         id="contact-name"
                         name="name"
                         type="text"
@@ -286,7 +283,7 @@ export default function ContactForm() {
                         {requiredMarker}
                     </label>
                     <input
-                        ref={emailInputRef}
+                        ref={setFieldRef('email')}
                         id="contact-email"
                         name="email"
                         type="email"
@@ -313,7 +310,7 @@ export default function ContactForm() {
                         {requiredMarker}
                     </label>
                     <textarea
-                        ref={messageInputRef}
+                        ref={setFieldRef('message')}
                         id="contact-message"
                         name="message"
                         rows={5}
