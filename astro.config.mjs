@@ -18,7 +18,7 @@ export default defineConfig({
         csp: {
             scriptDirective: {
                 resources: ["'self'"],
-                hashes: ['sha256-8f4/rib1ycXk78A3wffcthJ7kugVlHpO3XY+hT/XLZk='],
+                hashes: ['sha256-3QddLjnm/WysPYlGWFy1omS+u29r5hhka7Y3bYZNajQ='],
             },
         },
     },
