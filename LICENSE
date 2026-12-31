@@ -1,6 +1,6 @@
 Copyright (c) 2026 Philipp Storl. All rights reserved.
 
-Except for the third-party material listed below, this repository and its
+Except for third-party material (see below), this repository and its
 contents (including but not limited to source code, design, and written
 content) are the exclusive property of Philipp Storl.
 
@@ -15,8 +15,10 @@ These terms do not apply to third-party material in this repository. It
 remains the property of its respective owners and is used under their terms.
 This includes:
 
-- the screenshots of third-party websites, and any photos taken by others,
-  in src/content/work/
+- the screenshots of third-party websites in src/content/work/
+- any photos taken by others, such as those in src/content/work/ and the
+  portrait in src/assets/philipp-storl.jpg (used with the photographer's
+  permission)
 - quotations of other people, including the recommendation texts in
   src/data/recommendations.ts, which are the words of their named authors
 - the GitHub and LinkedIn logos in src/components/ui/SocialIcon.astro
