@@ -1,4 +1,4 @@
-import { CURRENT_EMPLOYER } from '@/data/employer'
+import { CURRENT_EMPLOYER, JOB_TITLE } from '@/data/employer'
 
 export interface CareerRole {
     title: string
@@ -18,7 +18,7 @@ export const career: CareerEntry[] = [
         company: CURRENT_EMPLOYER.name,
         roles: [
             {
-                title: 'Principal Web Engineer',
+                title: JOB_TITLE,
                 start: '2026-10',
                 highlights: [],
             },

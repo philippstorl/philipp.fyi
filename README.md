@@ -285,7 +285,7 @@ src/
   data/
     about.ts            → About page/section copy and facts
     career.ts           → Career timeline: companies, roles (YYYY-MM dates), LinkedIn role descriptions, linked case studies
-    employer.ts         → Current employer (name, URL), shared by hero/about copy and the Person JSON-LD
+    employer.ts         → Current employer (name, URL) and job title, shared by hero/about/career copy, meta descriptions and the Person JSON-LD
     hero.ts             → Hero section copy
     navigation.ts       → Nav items
     social.ts           → Footer LinkedIn/GitHub/Contact links, plus LINKEDIN_URL/GITHUB_URL (the only copy of the profile URLs)
